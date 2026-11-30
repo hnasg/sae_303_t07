@@ -1,3 +1,4 @@
+
 {
   "data": {
     "code": "FAKE-01",
@@ -9,5 +10,6 @@
       { "sensor": "epsilon", "label": "Permittivité diélectrique", "unit": null, "v": 8.3, "t": "..." }
     ],
     "soil_status": { "state": "ok", "label": "correct", "min": 5.0, "max": 25.0 }
-  }
-}
+  }}
+
+ 
