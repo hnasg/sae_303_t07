@@ -1,0 +1,44 @@
+body { margin: 0; font-family: system-ui, sans-serif; }
+
+/* ---------- Tableau de bord ---------- */
+.dashboard { background: #f3f6f2; color: #14201a; }
+.entete {
+  position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 16px; background: #fff; box-shadow: 0 1px 0 #dfe6e0;
+}
+.entete h1 { margin: 0; font-size: clamp(18px, 4vw, 26px); }
+.bouton-ar {
+  flex: none; padding: 10px 18px; border-radius: 999px; background: #1f7a4d; color: #fff;
+  font-weight: 700; text-decoration: none;
+}
+.grille {
+  display: grid; gap: 12px; padding: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+.carte { padding: 12px 16px; border-radius: 12px; background: #fff; border-left: 6px solid #9db3a5; }
+.carte h2 { margin: 0 0 6px; font-size: 17px; }
+.carte p { margin: 2px 0; }
+.carte[data-sol="dry"] { border-left-color: #d9822b; }
+.carte[data-sol="wet"] { border-left-color: #2b7bd9; }
+.carte[data-sol="ok"] { border-left-color: #1f7a4d; }
+
+/* ---------- Mode AR ---------- */
+/* MindAR injecte le flux caméra dans le parent de la scène, en z-index -2 :
+   #ar doit créer son propre contexte d'empilement, sinon la vidéo passe derrière la page. */
+#ar { position: fixed; inset: 0; overflow: hidden; isolation: isolate; }
+#ar a-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.retour, #statut {
+  position: fixed; left: 12px; padding: 8px 14px; border-radius: 999px;
+  background: rgba(14, 21, 18, .75); color: #fff; text-decoration: none;
+}
+.retour { top: 12px; }
+#statut { bottom: 24px; left: 50%; transform: translateX(-50%); margin: 0; white-space: nowrap; }
+#statut[hidden] { display: none; }
+
+#panneau {
+  position: fixed; left: 12px; right: 12px; bottom: 12px; max-height: 45vh; overflow: auto;
+  padding: 12px 16px; border-radius: 16px; background: rgba(14, 21, 18, .8); color: #eaf5ee;
+}
+#panneau[hidden] { display: none; }
+#panneau .carte { background: transparent; padding: 6px 0 6px 12px; margin-top: 8px; }
