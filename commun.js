@@ -48,6 +48,24 @@ function lireHistorique(deviceId) {
   return lireApi('/devices/' + deviceId + '/measurements?metric=soil_moisture&from=-24h&interval=1h');
 }
 
+// La fiche botanique d'une espèce : port, hauteur et largeur adultes, couleur des
+// fleurs. C'est ce qui donne sa silhouette à la plante en 3D.
+// La fiche d'un plant ne contient que le nom de l'espèce, pas sa morphologie :
+// il faut cette seconde requête. On garde la promesse en cache, donc une seule
+// requête par espèce, même quand trois plants la partagent.
+const CACHE_ESPECES = new Map();
+function lireEspece(slug) {
+  if (!CACHE_ESPECES.has(slug)) {
+    CACHE_ESPECES.set(slug, lireApi('/species/' + slug).catch(() => null));
+  }
+  return CACHE_ESPECES.get(slug);
+}
+
+// Les fiches d'espèce des plants d'une zone, dans le même ordre
+function lireEspeces(plants) {
+  return Promise.all(plants.map((p) => (p.species && p.species.slug ? lireEspece(p.species.slug) : null)));
+}
+
 // ===== Petits outils =====
 
 // Crée un élément avec sa classe et son texte, en une ligne
