@@ -1,7 +1,10 @@
 // Réglages du groupe : ce sont les seules lignes à adapter
 const API = 'https://web-mmi2.iutbeziers.fr/~damien.marill/jardin-api';
-const MON_TRACKER = 'fake-1'; // le slug du tracker de votre groupe
-const PACK = 'fake-pack';     // le pack qui réunit les trackers du jardin
+const MON_TRACKER = 't07-nord-centre-ouest'; // notre tracker : T07 · Nord centre-ouest
+// Le pack définitif n'existe pas encore (aucun tracker compilé côté API) :
+// on reste sur le pack de remplissage pour tester l'AR, à remplacer dès que Damien
+// donne le slug du vrai pack. Le reste du code n'aura pas à changer.
+const PACK = 'fake-pack';
 
 async function lireApi(chemin) {
   const reponse = await fetch(API + chemin);
