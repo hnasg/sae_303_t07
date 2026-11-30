@@ -8,11 +8,12 @@ const PACK = 'fake-pack';
 
 // ===== Vocabulaire d'affichage =====
 
-// Les mesures affichées en tuiles, sous la jauge d'humidité, dans cet ordre
+// Les mesures affichées sous l'humidité, dans cet ordre
 const MESURES_SECONDAIRES = ['soil_temperature', 'soil_EC', 'soil_pore_EC', 'epsilon'];
 
 // Les libellés de l'API sont trop longs pour une tuile : « Conductivité de l'eau du sol »
 const LIBELLES_COURTS = {
+  soil_moisture: 'Humidité',
   soil_temperature: 'Température',
   soil_EC: 'Conductivité',
   soil_pore_EC: 'Cond. de l’eau',
@@ -21,10 +22,10 @@ const LIBELLES_COURTS = {
 
 // Une phrase par état du sol : c'est ce que quelqu'un qui passe devant le massif veut lire
 const ETATS = {
-  ok: { titre: 'Le sol est correct', phrase: 'L’humidité est dans la bonne plage, rien à faire.' },
-  dry: { titre: 'Le sol est sec', phrase: 'Il faudrait arroser le massif.' },
-  wet: { titre: 'Le sol est détrempé', phrase: 'Trop d’eau : on laisse sécher.' },
-  unknown: { titre: 'État inconnu', phrase: 'La sonde n’a rien envoyé récemment.' },
+  ok: { mot: 'Correct', titre: 'Le sol est correct', phrase: 'L’humidité est dans la bonne plage, rien à faire.' },
+  dry: { mot: 'Sec', titre: 'Le sol est sec', phrase: 'Il faudrait arroser le massif.' },
+  wet: { mot: 'Détrempé', titre: 'Le sol est détrempé', phrase: 'Trop d’eau : on laisse sécher.' },
+  unknown: { mot: 'Inconnu', titre: 'État inconnu', phrase: 'La sonde n’a rien envoyé récemment.' },
 };
 
 // ===== Lecture de l'API =====
@@ -41,12 +42,21 @@ function lirePlants(plants) {
   return Promise.all(plants.map((plant) => lireApi('/plants/' + plant.code)));
 }
 
-// L'humidité des dernières 24 h, un point par heure, pour tracer la courbe
+// L'humidité des dernières 24 h, un point par heure : 25 barres.
+// L'API n'accepte que 15m, 1h, 6h ou 1d comme intervalle, pas une valeur libre.
 function lireHistorique(deviceId) {
   return lireApi('/devices/' + deviceId + '/measurements?metric=soil_moisture&from=-24h&interval=1h');
 }
 
 // ===== Petits outils =====
+
+// Crée un élément avec sa classe et son texte, en une ligne
+function el(balise, classe, texte) {
+  const noeud = document.createElement(balise);
+  if (classe) noeud.className = classe;
+  if (texte !== undefined) noeud.textContent = texte;
+  return noeud;
+}
 
 // Une mesure de plant.latest, par nom de capteur
 function mesure(plant, capteur) {
@@ -71,24 +81,34 @@ function depuis(iso) {
   return 'il y a ' + Math.round(heures / 24) + ' j';
 }
 
-// Crée un élément avec sa classe et son texte, en une ligne
-function el(balise, classe, texte) {
-  const noeud = document.createElement(balise);
-  if (classe) noeud.className = classe;
-  if (texte !== undefined) noeud.textContent = texte;
-  return noeud;
+// « 08 h », pour l'axe des barres
+function heureCourte(iso) {
+  const d = new Date(iso);
+  return String(d.getHours()).padStart(2, '0') + ' h';
 }
 
-// ===== La jauge d'humidité =====
-// Une barre avec la plage correcte en vert et un curseur sur la valeur du moment :
-// on voit d'un coup d'œil si on est dedans, et de quel côté on sort.
+// L'état du sol d'un plant, toujours une clé connue de ETATS
+function etatDe(plant) {
+  const etat = plant.soil_status && plant.soil_status.state;
+  return ETATS[etat] ? etat : 'unknown';
+}
+
+// Le haut de l'échelle d'humidité : un peu au-dessus du maximum correct, pour que
+// la plage verte ne remplisse pas toute la barre. 5–25 % donne une échelle 0–28,75 %.
+function hautEchelle(sol, valeurs) {
+  const maxMesure = valeurs && valeurs.length ? Math.max(...valeurs) : 0;
+  const maxCorrect = sol ? sol.max : 0;
+  return Math.max(maxCorrect, maxMesure, 1) * 1.15;
+}
+
+// ===== La jauge linéaire =====
+// Une barre avec la plage correcte hachurée et un curseur sur la valeur du moment.
+// Utilisée par le panneau du mode AR, où la place est comptée.
 function creerJauge(sol) {
   const jauge = el('div', 'jauge');
   if (!sol || sol.moisture === null || sol.moisture === undefined) return jauge;
 
-  // L'échelle va de 0 à un peu au-dessus du maximum correct, pour que la plage verte
-  // ne remplisse pas toute la barre : 5–25 % donne une échelle 0–40 %.
-  const haut = Math.ceil(Math.max(sol.max * 1.6, sol.moisture * 1.25) / 10) * 10;
+  const haut = hautEchelle(sol, [sol.moisture]);
   const pourcent = (valeur) => Math.min(100, Math.max(0, (valeur / haut) * 100));
 
   const piste = el('div', 'jauge-piste');
@@ -109,53 +129,110 @@ function creerJauge(sol) {
   echelle.append(
     el('span', null, '0 ' + sol.unit),
     el('span', 'jauge-plage', 'correct : ' + sol.min + '–' + sol.max + ' ' + sol.unit),
-    el('span', null, haut + ' ' + sol.unit),
+    el('span', null, Math.round(haut) + ' ' + sol.unit),
   );
 
   jauge.append(piste, echelle);
   return jauge;
 }
 
-// ===== La courbe des 24 dernières heures =====
-// Un SVG tracé à la main : aucune librairie à charger, et il s'adapte à la largeur.
-function creerCourbe(historique) {
-  const points = ((historique && historique.points) || []).filter((p) => p.v !== null);
-  if (points.length < 2) return null;
-
-  const L = 320, H = 72, marge = 6;
-  const valeurs = points.map((p) => p.v);
-  const bas = Math.min(...valeurs);
-  const haut = Math.max(...valeurs);
-  // Si la valeur n'a presque pas bougé, on garde une amplitude minimale : sinon
-  // 0,2 point d'écart donnerait une courbe en montagnes russes, et ce serait faux.
-  const amplitude = Math.max(haut - bas, 1);
-  const milieu = (haut + bas) / 2;
-  const y = (v) => H - marge - ((v - (milieu - amplitude)) / (amplitude * 2)) * (H - marge * 2);
-  const x = (i) => (i / (points.length - 1)) * L;
-
-  const coords = points.map((p, i) => x(i).toFixed(1) + ',' + y(p.v).toFixed(1));
-
+// ===== La jauge annulaire =====
+// Un anneau gradué tracé en SVG : aucune librairie, et il reste net à toutes les tailles.
+function creerAnneau(sol) {
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('class', 'courbe');
-  svg.setAttribute('viewBox', '0 0 ' + L + ' ' + H);
-  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('class', 'anneau');
+  svg.setAttribute('viewBox', '0 0 220 220');
+
+  const valeur = sol && sol.moisture !== null && sol.moisture !== undefined ? sol.moisture : null;
+  const haut = hautEchelle(sol, valeur === null ? [] : [valeur]);
+  const part = valeur === null ? 0 : Math.min(1, Math.max(0, valeur / haut));
+
+  // Les graduations : 48 petits traits, comme les minutes d'un cadran
+  const graduations = document.createElementNS(NS, 'g');
+  graduations.setAttribute('class', 'anneau-graduations');
+  for (let i = 0; i < 48; i++) {
+    const angle = (i / 48) * Math.PI * 2 - Math.PI / 2;
+    const trait = document.createElementNS(NS, 'line');
+    trait.setAttribute('x1', (110 + Math.cos(angle) * 68).toFixed(1));
+    trait.setAttribute('y1', (110 + Math.sin(angle) * 68).toFixed(1));
+    trait.setAttribute('x2', (110 + Math.cos(angle) * 74).toFixed(1));
+    trait.setAttribute('y2', (110 + Math.sin(angle) * 74).toFixed(1));
+    // Les graduations déjà parcourues sont marquées : on lit la proportion deux fois
+    if (i / 48 < part) trait.setAttribute('class', 'atteinte');
+    graduations.append(trait);
+  }
+
+  const rayon = 92;
+  const tour = 2 * Math.PI * rayon;
+
+  const piste = document.createElementNS(NS, 'circle');
+  piste.setAttribute('class', 'anneau-piste');
+  piste.setAttribute('cx', 110); piste.setAttribute('cy', 110); piste.setAttribute('r', rayon);
+
+  const arc = document.createElementNS(NS, 'circle');
+  arc.setAttribute('class', 'anneau-arc');
+  arc.setAttribute('cx', 110); arc.setAttribute('cy', 110); arc.setAttribute('r', rayon);
+  arc.setAttribute('stroke-dasharray', tour.toFixed(1));
+  arc.setAttribute('stroke-dashoffset', (tour * (1 - part)).toFixed(1));
+
+  svg.append(graduations, piste, arc);
   svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label',
-    'Humidité sur 24 heures, de ' + bas.toLocaleString('fr-FR') + ' à ' +
-    haut.toLocaleString('fr-FR') + ' ' + (historique.unit || '%'));
-
-  // L'aire sous la courbe, pour lire la tendance même du coin de l'œil
-  const aire = document.createElementNS(NS, 'polygon');
-  aire.setAttribute('class', 'courbe-aire');
-  aire.setAttribute('points', '0,' + H + ' ' + coords.join(' ') + ' ' + L + ',' + H);
-
-  const ligne = document.createElementNS(NS, 'polyline');
-  ligne.setAttribute('class', 'courbe-ligne');
-  ligne.setAttribute('points', coords.join(' '));
-
-  svg.append(aire, ligne);
+  svg.setAttribute('aria-label', valeur === null
+    ? 'Humidité inconnue'
+    : 'Humidité ' + valeur + ' ' + sol.unit + ' sur une échelle de 0 à ' + Math.round(haut));
   return svg;
+}
+
+// ===== Les barres des 24 dernières heures =====
+// Barres à base zéro, avec la plage correcte dessinée en fond : on voit à la fois
+// le niveau réel et s'il est dans la bonne zone. Un axe tronqué donnerait
+// l'illusion de grosses variations pour deux dixièmes de point.
+function creerBarres(historique, sol) {
+  const points = ((historique && historique.points) || []).filter((p) => p.v !== null);
+  if (!points.length) return null;
+
+  const haut = hautEchelle(sol, points.map((p) => p.v));
+  const bloc = el('div', 'barres');
+
+  const piste = el('div', 'barres-piste');
+  if (sol) {
+    const bande = el('div', 'barres-bande');
+    bande.style.bottom = (sol.min / haut) * 100 + '%';
+    bande.style.height = ((sol.max - sol.min) / haut) * 100 + '%';
+    piste.append(bande);
+  }
+
+  const rangee = el('div', 'barres-rangee');
+  points.forEach((p, i) => {
+    const colonne = el('div', 'barre');
+    const dernier = i === points.length - 1;
+    if (dernier) colonne.dataset.actif = 'oui';
+    const hauteur = Math.max(3, (p.v / haut) * 100);
+    const trait = el('span', 'barre-trait');
+    trait.style.height = hauteur + '%';
+    colonne.append(trait);
+    if (dernier) {
+      const bulle = el('span', 'barre-bulle', p.v.toLocaleString('fr-FR') + ' ' + (historique.unit || '%'));
+      // Juste au-dessus du sommet de la barre, pas du haut du graphique :
+      // sinon la bulle vient se poser sur le titre de la carte.
+      bulle.style.bottom = 'calc(' + hauteur + '% + 8px)';
+      colonne.append(bulle);
+    }
+    rangee.append(colonne);
+  });
+  piste.append(rangee);
+
+  // Une heure sur quatre sous les barres : assez pour se repérer, sans tout encombrer
+  const axe = el('div', 'barres-axe');
+  const dernierIndex = points.length - 1;
+  points.forEach((p, i) => {
+    const montrer = i === dernierIndex || (i % 4 === 0 && dernierIndex - i > 2);
+    axe.append(el('span', null, montrer ? heureCourte(p.t) : ''));
+  });
+
+  bloc.append(piste, axe);
+  return bloc;
 }
 
 // La variation sur la période : « −0,1 point en 24 h »
@@ -168,24 +245,40 @@ function creerTendance(historique) {
   const ligne = el('p', 'tendance');
   if (arrondi === 0) {
     ligne.dataset.sens = 'stable';
-    ligne.textContent = 'Stable sur 24 h';
+    ligne.textContent = '— stable sur 24 h';
     return ligne;
   }
   ligne.dataset.sens = arrondi > 0 ? 'hausse' : 'baisse';
-  const fleche = arrondi > 0 ? '▲' : '▼';
-  const mot = arrondi > 0 ? 'humidifié' : 'asséché';
-  ligne.textContent = fleche + ' ' + Math.abs(arrondi).toLocaleString('fr-FR') +
-    ' point en 24 h, le sol s’est ' + mot;
+  ligne.textContent = (arrondi > 0 ? '▲ +' : '▼ −') +
+    Math.abs(arrondi).toLocaleString('fr-FR') + ' pt sur 24 h';
   return ligne;
 }
 
-// ===== Le bloc « état du sol » =====
-// Toutes les mesures d'une zone viennent de la même sonde : on les affiche une fois
-// pour la zone, au lieu de répéter les mêmes chiffres sur chacun des trois plants.
+// ===== La liste des capteurs =====
+// Reprend la forme d'une check-list : un capteur qui n'a rien envoyé reste en gris.
+function creerListeCapteurs(plant) {
+  const liste = el('ul', 'capteurs-liste');
+  for (const m of plant.latest) {
+    const ligne = el('li', 'capteur');
+    ligne.dataset.recu = m.v === null ? 'non' : 'oui';
+
+    const texte = el('div', 'capteur-texte');
+    texte.append(
+      el('span', 'capteur-nom', LIBELLES_COURTS[m.sensor] || m.label),
+      el('span', 'capteur-heure', m.t ? depuis(m.t) : ''),
+    );
+    ligne.append(texte, el('span', 'capteur-valeur', formater(m)));
+    liste.append(ligne);
+  }
+  return liste;
+}
+
+// ===== Le bloc « état du sol » compact =====
+// Utilisé par le panneau du mode AR : verdict, jauge linéaire et tuiles de mesures.
 function creerBlocSol(plant, historique) {
+  const etat = etatDe(plant);
+  const mots = ETATS[etat];
   const sol = plant.soil_status;
-  const etat = (sol && sol.state) || 'unknown';
-  const mots = ETATS[etat] || ETATS.unknown;
   const humidite = mesure(plant, 'soil_moisture');
 
   const bloc = el('section', 'sol-bloc');
@@ -195,26 +288,10 @@ function creerBlocSol(plant, historique) {
   const verdict = el('div', 'sol-verdict');
   verdict.append(el('p', 'sol-titre', mots.titre), el('p', 'sol-phrase', mots.phrase));
   const chiffre = el('div', 'sol-chiffre');
-  chiffre.append(
-    el('strong', null, formater(humidite)),
-    el('span', null, 'humidité du sol'),
-  );
+  chiffre.append(el('strong', null, formater(humidite)), el('span', null, 'humidité du sol'));
   haut.append(verdict, chiffre);
   bloc.append(haut, creerJauge(sol));
 
-  const courbe = creerCourbe(historique);
-  if (courbe) {
-    const encart = el('figure', 'courbe-encart');
-    encart.append(courbe);
-    const legende = document.createElement('figcaption');
-    legende.append(el('span', null, 'Humidité sur les 24 dernières heures'));
-    const tendance = creerTendance(historique);
-    if (tendance) legende.append(tendance);
-    encart.append(legende);
-    bloc.append(encart);
-  }
-
-  // Les autres mesures de la sonde, en tuiles : utiles, mais secondaires
   const tuiles = el('div', 'tuiles');
   for (const capteur of MESURES_SECONDAIRES) {
     const m = mesure(plant, capteur);
@@ -245,7 +322,7 @@ function creerBlocSol(plant, historique) {
 // Utilisée par le tableau de bord ET par le mode AR.
 function creerCarte(plant) {
   const carte = el('article', 'carte');
-  if (plant.soil_status) carte.dataset.sol = plant.soil_status.state;
+  carte.dataset.sol = etatDe(plant);
 
   carte.append(el('h3', 'carte-nom', plant.name));
   carte.append(el('p', 'carte-espece', plant.species.common_name));

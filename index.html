@@ -3,25 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#14201a">
+  <meta name="theme-color" content="#dff0e6">
   <title>T07 · Notre coin du jardin</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="dashboard">
-  <header class="entete">
-    <div class="entete-texte">
-      <p class="entete-sur">Jardin de l’IUT</p>
-      <h1 id="titre">Chargement…</h1>
-      <p class="entete-sous" id="sous-titre"></p>
-    </div>
-    <a class="bouton-ar" href="ar.html">
-      <span aria-hidden="true">◎</span> Mode AR
-    </a>
-  </header>
+  <div class="cadre">
 
-  <main id="contenu">
-    <p class="message" id="message">Lecture des sondes…</p>
-  </main>
+    <nav class="nav" aria-label="Navigation principale">
+      <span class="logo">T07</span>
+      <div class="nav-pilules">
+        <span class="pilule pilule--active" aria-current="page">Tableau de bord</span>
+        <a class="pilule" href="ar.html">Mode AR</a>
+      </div>
+      <a class="rond rond--sombre" href="ar.html" aria-label="Ouvrir le mode réalité augmentée">
+        <span aria-hidden="true">◎</span>
+      </a>
+    </nav>
+
+    <header class="accueil">
+      <p class="accueil-sur">Jardin de l’IUT</p>
+      <h1 id="titre">Chargement…</h1>
+      <div class="accueil-bas">
+        <div class="stats" id="stats"></div>
+        <div class="compteurs" id="compteurs"></div>
+      </div>
+    </header>
+
+    <main class="grille-cartes" id="contenu">
+      <p class="message">Lecture des sondes…</p>
+    </main>
+
+  </div>
 
   <script src="commun.js"></script>
   <script src="dashboard.js"></script>

@@ -1,267 +1,429 @@
 /* ============================================================
-   T07 · Jardin de l'IUT — feuille de style commune
-   Une seule palette, réglée par des variables : les deux pages
-   et les quatre états du sol s'en servent.
+   T07 · Jardin de l'IUT
+   Esthétique : des fenêtres à cadre lavande posées sur du blanc,
+   contenu sur fond indigo, aplats francs et aucune ombre.
+   Palette relevée pixel par pixel sur le dessin de référence.
    ============================================================ */
 
 :root {
-  --fond: #eef2ec;
-  --surface: #ffffff;
-  --encre: #14201a;
-  --encre-douce: #5c6b62;
-  --trait: #dde5de;
-  --accent: #1f7a4d;
-  --rayon: 18px;
-  --ombre: 0 1px 2px rgba(20, 32, 26, .06), 0 8px 24px -12px rgba(20, 32, 26, .18);
+  --blanc: #ffffff;
+  --lavande: #b5aedd;       /* le cadre des fenêtres */
+  --lavande-pale: #edebfb;  /* le lavande très clair du dessin */
+  --indigo: #595bfa;        /* le fond des fenêtres */
+  --nuit: #211175;          /* les feuilles sombres et les boutons */
+  --menthe: #5ad29a;        /* les grandes feuilles */
+  --turquoise: #23abb4;     /* les feuilles secondaires */
+  --orchidee: #c26bfd;      /* les fleurs violettes */
+
+  --rayon: 14px;
+  --rayon-petit: 8px;
+  --cadre: 9px;             /* l'épaisseur du cadre lavande */
 }
 
-/* Couleur de l'état du sol : héritée par tout ce qui est dans le bloc */
-[data-sol] { --etat: #7b8a82; --etat-doux: #eef2ef; }
-[data-sol="ok"] { --etat: #1f7a4d; --etat-doux: #e7f3ec; }
-[data-sol="dry"] { --etat: #c96a16; --etat-doux: #fbeee0; }
-[data-sol="wet"] { --etat: #2b6fd9; --etat-doux: #e4edfb; }
+/* La couleur de l'état du sol, héritée par tout ce qui est dans un [data-sol].
+   Le dessin n'a aucune couleur chaude : « sec » prend donc l'orchidée, qui est
+   la teinte la plus tranchée face aux verts, et le texte dit l'état en toutes lettres. */
+[data-sol] { --etat: var(--lavande); }
+[data-sol="ok"] { --etat: var(--menthe); }
+[data-sol="wet"] { --etat: var(--turquoise); }
+[data-sol="dry"] { --etat: var(--orchidee); }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
+  padding: clamp(10px, 2.5vw, 34px);
+  background: var(--blanc);
+  color: var(--nuit);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   line-height: 1.45;
   -webkit-text-size-adjust: 100%;
 }
 
+.cadre { max-width: 1240px; margin: 0 auto; }
+
 /* ============================================================
-   Tableau de bord
+   Navigation
    ============================================================ */
 
-.dashboard { background: var(--fond); color: var(--encre); }
+.nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: clamp(16px, 2.6vw, 26px);
+}
+.logo {
+  flex: none; padding: 9px 20px; border-radius: var(--rayon-petit);
+  background: var(--lavande); color: var(--nuit);
+  font-weight: 700; letter-spacing: .06em;
+}
+.nav-pilules {
+  display: flex; align-items: center; gap: 5px; min-width: 0;
+  padding: 5px; border-radius: var(--rayon-petit);
+  background: var(--lavande);
+  overflow-x: auto; scrollbar-width: none;
+}
+.nav-pilules::-webkit-scrollbar { display: none; }
+.pilule {
+  flex: none; padding: 7px 17px; border-radius: 5px;
+  font-size: 14px; font-weight: 600; color: var(--nuit);
+  text-decoration: none; white-space: nowrap;
+}
+.pilule:hover { background: var(--lavande-pale); }
+.pilule--active, .pilule--active:hover { background: var(--nuit); color: var(--blanc); }
 
-.entete {
-  position: sticky; top: 0; z-index: 10;
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 14px clamp(16px, 4vw, 32px);
-  /* La première ligne est le repli des navigateurs qui ignorent color-mix() */
-  background: var(--surface);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--trait);
+.rond {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 42px; height: 42px; border-radius: var(--rayon-petit);
+  background: var(--lavande); color: var(--nuit);
+  text-decoration: none; font-size: 17px;
 }
-.entete-texte { min-width: 0; }
-.entete-sur {
-  margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .12em;
-  text-transform: uppercase; color: var(--encre-douce);
-}
-.entete h1 {
-  margin: 2px 0 0; font-size: clamp(19px, 4.2vw, 28px); line-height: 1.2;
-  letter-spacing: -.01em;
-}
-.entete-sous { margin: 2px 0 0; font-size: 13px; color: var(--encre-douce); }
+.rond--sombre { background: var(--nuit); color: var(--blanc); }
 
-.bouton-ar {
-  flex: none; display: inline-flex; align-items: center; gap: 8px;
-  padding: 11px 20px; border-radius: 999px;
-  background: var(--accent); color: #fff;
-  font-weight: 650; font-size: 15px; text-decoration: none;
-  box-shadow: 0 6px 16px -8px rgba(31, 122, 77, .9);
-  transition: transform .15s ease, background .15s ease;
-}
-.bouton-ar:hover { background: #1a6841; transform: translateY(-1px); }
-.bouton-ar:active { transform: translateY(0); }
-.bouton-ar span { font-size: 17px; }
+/* ============================================================
+   En-tête
+   ============================================================ */
 
-#contenu {
-  max-width: 1080px; margin: 0 auto;
-  padding: clamp(16px, 3vw, 28px) clamp(16px, 4vw, 32px) 56px;
+.accueil { margin-bottom: clamp(14px, 2.2vw, 22px); }
+.accueil-sur {
+  margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--indigo);
 }
-.zone + .zone { margin-top: 36px; }
+.accueil h1 {
+  margin: 6px 0 0;
+  font-size: clamp(30px, 6vw, 58px); font-weight: 300; line-height: 1.05;
+  letter-spacing: -.035em; color: var(--nuit);
+}
+.accueil-bas {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: clamp(14px, 4vw, 44px); flex-wrap: wrap;
+  margin-top: clamp(14px, 2.4vw, 24px);
+}
+
+.stats { flex: 1 1 420px; min-width: 0; }
+.stats-ligne { display: flex; align-items: flex-end; gap: clamp(9px, 1.6vw, 18px); flex-wrap: wrap; }
+.stat { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.stat--large { flex: 1 1 180px; }
+.stat-nom { font-size: 12px; color: var(--indigo); white-space: nowrap; }
+
+.pastille {
+  display: inline-block; padding: 7px 15px; border-radius: 6px;
+  font-size: 13px; font-weight: 700; white-space: nowrap;
+}
+.pastille--sombre { background: var(--nuit); color: var(--blanc); }
+.pastille--accent { background: var(--etat, var(--menthe)); color: var(--nuit); }
+.pastille--clair { background: var(--lavande); color: var(--nuit); }
+
+.stat-piste {
+  position: relative; height: 34px; border-radius: 6px; background: var(--lavande);
+}
+.stat-bonne {
+  position: absolute; top: 0; bottom: 0;
+  background: repeating-linear-gradient(
+    -45deg, transparent 0 7px, var(--etat) 7px 11px);
+}
+.stat-curseur {
+  position: absolute; top: -4px; bottom: -4px; width: 5px; margin-left: -2.5px;
+  border-radius: 3px; background: var(--nuit);
+}
+
+.tendance {
+  margin: 0; padding: 7px 14px; border-radius: 6px;
+  font-size: 13px; font-weight: 700; white-space: nowrap;
+  background: var(--lavande); color: var(--nuit);
+}
+
+.compteurs { display: flex; gap: clamp(16px, 3.2vw, 40px); }
+.compteur strong {
+  display: block; color: var(--nuit);
+  font-size: clamp(30px, 5.4vw, 52px); font-weight: 300; line-height: 1;
+  letter-spacing: -.045em; font-variant-numeric: tabular-nums;
+}
+.compteur span { display: block; margin-top: 4px; font-size: 12px; color: var(--indigo); }
+
+/* ============================================================
+   La mosaïque de fenêtres
+   ============================================================ */
+
+.zone {
+  display: grid; gap: clamp(9px, 1.2vw, 14px);
+  grid-template-columns: 1.02fr 1.35fr 1.05fr 1.15fr;
+  grid-template-areas:
+    "verdict barres  anneau   capteurs"
+    "details plants  plants   capteurs";
+}
+.zone + .zone { margin-top: clamp(9px, 1.2vw, 14px); }
+
+.c--verdict { grid-area: verdict; }
+.c--barres { grid-area: barres; }
+.c--anneau { grid-area: anneau; }
+.c--capteurs { grid-area: capteurs; }
+.c--details { grid-area: details; }
+.c--plants { grid-area: plants; }
+
+/* --- la fenêtre : un cadre lavande, une barre de titre, un contenu indigo --- */
+.c {
+  display: flex; flex-direction: column;
+  padding: var(--cadre);
+  border-radius: var(--rayon);
+  background: var(--lavande);
+  min-width: 0;
+}
+
+.c-entete {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 0 2px 8px;
+}
+.c-titres { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.c-titre {
+  margin: 0; font-size: 14px; font-weight: 700; color: var(--nuit);
+  letter-spacing: -.005em; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.c-note {
+  font-size: 11.5px; color: var(--nuit);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* Les trois boutons de fenêtre du dessin : décoratifs, masqués aux lecteurs d'écran */
+.c-boutons { display: flex; gap: 4px; flex: none; }
+.c-boutons i {
+  display: flex; align-items: center; justify-content: center;
+  width: 15px; height: 15px; border-radius: 3px;
+  border: 1.5px solid var(--nuit); color: var(--nuit);
+  font-style: normal; font-size: 8px; line-height: 1;
+}
+
+.c-contenu {
+  display: flex; flex-direction: column; flex: 1; min-width: 0;
+  padding: clamp(13px, 1.5vw, 18px);
+  border-radius: var(--rayon-petit);
+  background: var(--indigo); color: var(--blanc);
+}
+/* Sur l'indigo, la hiérarchie se fait à la taille et à la graisse, pas en
+   baissant le contraste du texte : tout reste en blanc plein. */
+.c-contenu .discret { font-size: 11.5px; color: var(--blanc); }
 
 .message {
-  margin: 0 0 16px; padding: 14px 18px; border-radius: 14px;
-  background: var(--surface); color: var(--encre-douce); box-shadow: var(--ombre);
+  margin: 0; padding: var(--cadre); border-radius: var(--rayon);
+  background: var(--lavande); color: var(--nuit); font-weight: 600;
 }
-.hors-ligne {
-  background: #fbeee0; color: #7a4310; font-weight: 600;
+.hors-ligne { background: var(--orchidee); color: var(--nuit); margin-bottom: 12px; }
+
+/* ---------- Fenêtre « verdict » ---------- */
+
+.c--verdict .c-contenu { justify-content: space-between; gap: 16px; position: relative; overflow: hidden; }
+.verdict-valeur {
+  margin: 0; font-size: clamp(38px, 4.6vw, 58px); font-weight: 300; line-height: 1;
+  letter-spacing: -.05em; font-variant-numeric: tabular-nums; color: var(--blanc);
+}
+.verdict-mesure { margin: 6px 0 0; font-size: 12px; color: var(--blanc); }
+/* Le verdict est posé sur un aplat de la couleur de l'état, comme les blocs
+   de couleur francs du dessin : le texte y passe en bleu nuit. En menthe sur
+   l'indigo il ne tenait que 2,6:1, loin du seuil de lisibilité. */
+.verdict-titre {
+  display: inline-flex; align-items: center; align-self: flex-start;
+  margin: 0; padding: 9px 13px; border-radius: 6px;
+  font-size: 18px; font-weight: 700;
+  background: var(--etat); color: var(--nuit);
+}
+.verdict-phrase { margin: 6px 0 0; font-size: 13px; color: var(--blanc); }
+.verdict-quand {
+  display: block; margin-top: 12px; padding-top: 12px;
+  border-top: 1.5px solid rgba(255, 255, 255, .28);
+  font-size: 11.5px; color: var(--blanc);
+}
+/* Le feuillage du dessin, en aplats francs, recadré par le bord de la fenêtre
+   comme les feuilles qui sortent du cadre dans l'illustration. Il reste
+   derrière le texte : z-index 0 ici, 1 sur les blocs de texte. */
+.feuillage {
+  position: absolute; z-index: 0; right: -22px; top: -22px;
+  width: 44%; max-width: 148px; height: auto; pointer-events: none;
+}
+.c--verdict .c-contenu > div { position: relative; z-index: 1; }
+
+/* ---------- Fenêtre des barres ---------- */
+
+.barres { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 140px; }
+.barres-piste { position: relative; flex: 1; min-height: 110px; }
+/* La plage correcte, dessinée derrière les barres */
+.barres-bande {
+  position: absolute; left: 0; right: 0; border-radius: 4px;
+  background: rgba(33, 17, 117, .3);
+  border-top: 1.5px solid var(--etat);
+  border-bottom: 1.5px solid var(--etat);
+}
+.barres-rangee {
+  position: absolute; inset: 0;
+  display: flex; align-items: flex-end; gap: clamp(2px, .6vw, 6px);
+}
+.barre {
+  position: relative; flex: 1; height: 100%;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.barre-trait { width: 100%; border-radius: 3px; background: var(--lavande); }
+.barre[data-actif="oui"] .barre-trait { background: var(--etat); }
+.barre-bulle {
+  /* « bottom » est posé par le JS, juste au-dessus du sommet de la barre */
+  position: absolute; left: 50%; transform: translateX(-50%);
+  padding: 4px 9px; border-radius: 5px;
+  background: var(--etat); color: var(--nuit);
+  font-size: 11.5px; font-weight: 700; white-space: nowrap;
+}
+.barres-axe {
+  display: flex; gap: clamp(2px, .6vw, 6px);
+  font-size: 10px; color: var(--blanc);
+}
+.barres-axe span { flex: 1; text-align: center; white-space: nowrap; }
+
+/* ---------- Fenêtre de l'anneau ---------- */
+
+.c--anneau .c-contenu { justify-content: space-between; }
+.cadran { position: relative; margin: 2px auto; width: 100%; max-width: 200px; }
+.anneau { display: block; width: 100%; height: auto; transform: rotate(-90deg); }
+.anneau-piste { fill: none; stroke: var(--nuit); stroke-width: 13; }
+.anneau-arc { fill: none; stroke: var(--etat); stroke-width: 13; stroke-linecap: butt; }
+.anneau-graduations line { stroke: var(--nuit); stroke-width: 2; }
+.anneau-graduations line.atteinte { stroke: var(--etat); }
+.cadran-centre {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 0 16px;
+}
+.cadran-centre strong {
+  font-size: clamp(25px, 3.1vw, 34px); font-weight: 300; line-height: 1;
+  letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--blanc);
+}
+.cadran-centre span { margin-top: 5px; font-size: 11px; color: var(--blanc); }
+.cadran-pied {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin-top: 14px;
 }
 
-/* ---------- Le bloc « état du sol » ---------- */
+/* ---------- Fenêtre de la sonde ---------- */
 
-.sol-bloc {
-  padding: clamp(18px, 3vw, 26px);
-  border-radius: var(--rayon);
-  background: var(--surface);
-  box-shadow: var(--ombre);
-  border-top: 4px solid var(--etat);
+.segments-noms {
+  display: flex; gap: 4px; margin-bottom: 6px;
+  font-size: 10px; color: var(--blanc);
 }
+.segments-noms span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.segments { display: flex; gap: 4px; height: 38px; }
+.segment {
+  display: flex; align-items: center; justify-content: center;
+  min-width: 0; border-radius: 5px;
+  background: var(--nuit); color: var(--lavande-pale);
+  font-size: 12px; font-weight: 700; overflow: hidden; white-space: nowrap;
+}
+.segment[data-actif="oui"] { background: var(--etat); color: var(--nuit); }
+/* Chaque zone garde sa teinte même quand on n'y est pas, mais en sourdine */
+.segment[data-zone="dry"][data-actif="non"],
+.segment[data-zone="ok"][data-actif="non"],
+.segment[data-zone="wet"][data-actif="non"] { background: rgba(33, 17, 117, .55); }
 
-.sol-haut {
-  display: flex; align-items: flex-start; justify-content: space-between;
-  gap: 20px; flex-wrap: wrap;
+/* Le panneau sombre encastré : le bleu nuit des feuilles du dessin */
+.panneau-sombre {
+  flex: 1; margin-top: 13px; padding: 14px 16px;
+  border-radius: var(--rayon-petit); background: var(--nuit); color: var(--blanc);
 }
-.sol-verdict { min-width: 0; flex: 1 1 240px; }
-.sol-titre {
-  display: flex; align-items: center; gap: 10px;
-  margin: 0; font-size: clamp(20px, 3.4vw, 27px); font-weight: 700;
-  letter-spacing: -.015em; color: var(--etat);
+.sombre-tete {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  margin-bottom: 10px;
 }
-/* La pastille redit l'état par la forme, pas seulement par la couleur */
-.sol-titre::before {
-  content: ""; flex: none; width: 13px; height: 13px; border-radius: 50%;
-  background: var(--etat); box-shadow: 0 0 0 4px var(--etat-doux);
-}
-.sol-phrase { margin: 6px 0 0; color: var(--encre-douce); font-size: 15px; }
-
-.sol-chiffre { flex: none; text-align: right; }
-.sol-chiffre strong {
-  display: block; font-size: clamp(34px, 8vw, 52px); line-height: 1;
-  font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums;
-  color: var(--encre);
-}
-.sol-chiffre span {
-  display: block; margin-top: 4px; font-size: 12px; font-weight: 600;
-  letter-spacing: .06em; text-transform: uppercase; color: var(--encre-douce);
-}
-
-/* ---------- La jauge d'humidité ---------- */
-
-.jauge { margin-top: 22px; }
-.jauge-piste {
-  position: relative; height: 14px; border-radius: 999px;
-  background: var(--fond); border: 1px solid var(--trait);
-}
-/* La plage correcte annoncée par l'API (min/max de soil_status) */
-.jauge-bonne {
-  position: absolute; top: 0; bottom: 0;
-  /* Repli : un aplat clair si color-mix() n'est pas compris */
-  background: var(--etat-doux);
-  background: repeating-linear-gradient(
-    -45deg, var(--etat-doux) 0 6px, color-mix(in srgb, var(--etat) 18%, transparent) 6px 12px);
-  border-left: 2px solid var(--etat);
-  border-right: 2px solid var(--etat);
-  border-left-color: color-mix(in srgb, var(--etat) 45%, transparent);
-  border-right-color: color-mix(in srgb, var(--etat) 45%, transparent);
-}
-/* La valeur du moment */
-.jauge-curseur {
-  position: absolute; top: -5px; bottom: -5px; width: 5px; margin-left: -2.5px;
-  border-radius: 999px; background: var(--encre);
-  box-shadow: 0 0 0 3px var(--surface), 0 2px 6px rgba(20, 32, 26, .35);
-}
-.jauge-echelle {
-  display: flex; justify-content: space-between; gap: 8px;
-  margin-top: 9px; font-size: 12px; color: var(--encre-douce);
+.sombre-tete h3 { margin: 0; font-size: 14px; font-weight: 700; }
+.sombre-compte {
+  font-size: 18px; font-weight: 300; letter-spacing: -.02em;
   font-variant-numeric: tabular-nums;
 }
-.jauge-plage { font-weight: 650; color: var(--etat); }
 
-/* ---------- La courbe 24 h ---------- */
+.capteurs-liste { margin: 0; padding: 0; list-style: none; }
+.capteur {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 0; border-top: 1.5px solid rgba(181, 174, 221, .25);
+}
+.capteur:first-child { border-top: none; }
+.capteur-texte { display: flex; flex-direction: column; min-width: 0; }
+.capteur-nom {
+  font-size: 12.5px; font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.capteur-heure { font-size: 10px; color: var(--lavande); }
+.capteur-valeur {
+  flex: none; padding: 5px 10px; border-radius: 5px;
+  background: var(--indigo); color: var(--blanc);
+  font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.capteur[data-recu="oui"] .capteur-valeur { background: var(--etat); color: var(--nuit); }
+.capteur[data-recu="non"] .capteur-valeur { background: rgba(181, 174, 221, .3); }
 
-.courbe-encart { margin: 22px 0 0; }
-.courbe {
-  display: block; width: 100%; height: 72px;
-  border-radius: 12px; background: var(--fond);
-}
-.courbe-aire {
-  fill: var(--etat-doux); /* repli sans color-mix() */
-  fill: color-mix(in srgb, var(--etat) 14%, transparent);
-}
-.courbe-ligne {
-  fill: none; stroke: var(--etat); stroke-width: 2;
-  stroke-linejoin: round; stroke-linecap: round;
-  /* Le SVG est étiré en largeur (preserveAspectRatio="none") : sans ça,
-     le trait serait épaissi horizontalement et aminci verticalement. */
-  vector-effect: non-scaling-stroke;
-}
-.courbe-encart figcaption {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; flex-wrap: wrap;
-  margin-top: 9px; font-size: 12.5px; color: var(--encre-douce);
-}
-.tendance {
-  margin: 0; padding: 3px 10px; border-radius: 999px;
-  font-size: 12.5px; font-weight: 650;
-  background: var(--fond); color: var(--encre-douce);
-}
-.tendance[data-sens="baisse"] { background: #fbeee0; color: #7a4310; }
-.tendance[data-sens="hausse"] { background: #e4edfb; color: #1d4a92; }
+/* ---------- Fenêtre des détails (accordéon) ---------- */
 
-/* ---------- Les mesures secondaires ---------- */
+.c--details .c-contenu { padding-top: 4px; padding-bottom: 4px; }
+.pli { border-bottom: 1.5px solid rgba(255, 255, 255, .22); }
+.pli:last-child { border-bottom: none; }
+.pli summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 0; cursor: pointer; list-style: none;
+  font-size: 13.5px; font-weight: 700; color: var(--blanc);
+}
+.pli summary::-webkit-details-marker { display: none; }
+.pli-chevron { color: var(--blanc); font-size: 15px; line-height: 1; }
+.pli[open] .pli-chevron { transform: rotate(180deg); }
+.pli-liste {
+  display: grid; grid-template-columns: auto 1fr; gap: 5px 14px;
+  margin: 0 0 12px; font-size: 12.5px;
+}
+.pli-liste dt { color: var(--blanc); }
+.pli-liste dd { margin: 0; text-align: right; font-weight: 600; overflow-wrap: anywhere; }
 
-.tuiles {
-  display: grid; gap: 10px; margin-top: 22px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
-}
-.tuile {
-  padding: 12px 14px; border-radius: 13px;
-  background: var(--fond); border: 1px solid var(--trait);
-}
-.tuile-valeur {
-  display: block; font-size: 19px; font-weight: 700;
-  font-variant-numeric: tabular-nums; letter-spacing: -.015em;
-}
-.tuile-nom {
-  display: block; margin-top: 3px; font-size: 12px; color: var(--encre-douce);
-}
+/* ---------- Fenêtre des plants ---------- */
 
-.sol-quand {
-  margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--trait);
-  font-size: 12.5px; color: var(--encre-douce);
-}
-
-/* ---------- Les cartes de plants ---------- */
-
-.plants { margin-top: 28px; }
-.plants-titre {
-  margin: 0 0 12px; font-size: 13px; font-weight: 700;
-  letter-spacing: .1em; text-transform: uppercase; color: var(--encre-douce);
-}
 .grille {
-  display: grid; gap: 12px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  display: grid; gap: clamp(7px, .9vw, 11px); flex: 1;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
 }
+/* Chaque plant est une petite fenêtre dans la fenêtre */
 .carte {
   position: relative; overflow: hidden;
-  padding: 16px 18px; border-radius: var(--rayon);
-  background: var(--surface); box-shadow: var(--ombre);
+  padding: 13px 15px; border-radius: var(--rayon-petit);
+  background: var(--nuit); color: var(--blanc);
+  border-left: 5px solid var(--etat);
 }
-/* Le liseré reprend l'état du sol de la zone du plant */
-.carte::before {
-  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
-  background: var(--etat);
-}
-.carte-nom { margin: 0; font-size: 18px; letter-spacing: -.01em; }
-.carte-espece { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--etat); }
-.carte-latin { margin: 1px 0 0; font-size: 13px; font-style: italic; color: var(--encre-douce); }
-.carte-lieu { margin: 10px 0 0; font-size: 13px; color: var(--encre-douce); }
+.carte-nom { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.carte-espece { margin: 3px 0 0; font-size: 12.5px; font-weight: 700; color: var(--etat); }
+.carte-latin { margin: 1px 0 0; font-size: 12px; font-style: italic; color: var(--lavande-pale); }
+.carte-lieu { margin: 9px 0 0; font-size: 12px; color: var(--lavande-pale); }
 .carte-code {
-  margin: 8px 0 0; font-size: 11px; letter-spacing: .08em;
+  margin: 6px 0 0; font-size: 10px; letter-spacing: .08em;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  color: var(--encre-douce); opacity: .75;
+  color: var(--lavande);
 }
 
-/* ---------- Mode sombre ---------- */
+/* ============================================================
+   Écrans plus étroits
+   ============================================================ */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fond: #101713;
-    --surface: #18211c;
-    --encre: #e9f1ea;
-    --encre-douce: #9aaaa0;
-    --trait: #2a362e;
-    --accent: #2f9d66;
-    --ombre: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 28px -14px rgba(0, 0, 0, .8);
+@media (max-width: 1080px) {
+  .zone {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "verdict  barres"
+      "anneau   capteurs"
+      "details  capteurs"
+      "plants   plants";
   }
-  [data-sol] { --etat: #93a79b; --etat-doux: #202b24; }
-  [data-sol="ok"] { --etat: #4cbd83; --etat-doux: #15291e; }
-  [data-sol="dry"] { --etat: #e59a4c; --etat-doux: #2c2015; }
-  [data-sol="wet"] { --etat: #6ea6f5; --etat-doux: #16212f; }
-  .tendance[data-sens="baisse"] { background: #2c2015; color: #e59a4c; }
-  .tendance[data-sens="hausse"] { background: #16212f; color: #6ea6f5; }
-  .hors-ligne { background: #2c2015; color: #e59a4c; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .bouton-ar { transition: none; }
-  .bouton-ar:hover { transform: none; }
+@media (max-width: 700px) {
+  :root { --cadre: 7px; }
+  .zone {
+    grid-template-columns: 1fr;
+    grid-template-areas: "verdict" "barres" "anneau" "capteurs" "details" "plants";
+  }
+  .nav { flex-wrap: wrap; }
+  .nav-pilules { order: 3; width: 100%; }
+  .accueil-bas { align-items: flex-start; }
+  .compteurs { width: 100%; justify-content: space-between; }
+  .cadran { max-width: 230px; }
+  .feuillage { max-width: 124px; }
 }
 
 /* ============================================================
@@ -274,15 +436,13 @@ body {
 #ar { position: fixed; inset: 0; overflow: hidden; isolation: isolate; }
 #ar a-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-.mode-ar { background: #0b100d; }
+.mode-ar { background: var(--nuit); padding: 0; }
 
 .retour, #statut {
   position: fixed; z-index: 5;
-  padding: 9px 16px; border-radius: 999px;
-  background: rgba(11, 16, 13, .78);
-  backdrop-filter: blur(6px);
-  color: #fff; font-size: 14px; font-weight: 600; text-decoration: none;
-  border: 1px solid rgba(255, 255, 255, .14);
+  padding: 9px 15px; border-radius: 6px;
+  background: var(--nuit); color: var(--blanc);
+  font-size: 14px; font-weight: 600; text-decoration: none;
 }
 .retour { top: 12px; left: 12px; }
 #statut {
@@ -291,54 +451,91 @@ body {
 }
 #statut[hidden] { display: none; }
 
+/* Le panneau AR est une fenêtre du dessin, posée sur la caméra */
 #panneau {
   position: fixed; z-index: 5; left: 10px; right: 10px; bottom: 10px;
-  max-height: 52vh; overflow: auto;
-  padding: 14px 16px 16px; border-radius: 20px;
-  background: rgba(11, 16, 13, .86);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, .14);
-  color: #e9f1ea;
+  max-height: 54vh; overflow: auto;
+  padding: var(--cadre); border-radius: var(--rayon);
+  background: var(--lavande); color: var(--blanc);
 }
 #panneau[hidden] { display: none; }
 
 .panneau-titre {
-  margin: 0 0 10px; font-size: 15px; font-weight: 700;
   display: flex; align-items: center; gap: 8px;
+  margin: 0 2px 8px; font-size: 14px; font-weight: 700; color: var(--nuit);
 }
 .panneau-titre em {
-  font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .08em;
-  text-transform: uppercase; padding: 3px 8px; border-radius: 999px;
-  background: var(--accent); color: #fff;
+  font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: .07em;
+  text-transform: uppercase; padding: 3px 8px; border-radius: 4px;
+  background: var(--menthe); color: var(--nuit);
 }
-.panneau-titre[data-notre="non"] em { background: rgba(255, 255, 255, .16); }
+.panneau-titre[data-notre="non"] em { background: var(--nuit); color: var(--blanc); }
 
-/* Dans le panneau AR, les blocs reprennent la même structure mais à plat :
-   pas de carte blanche par-dessus la caméra, juste du texte lisible. */
 #panneau .sol-bloc {
-  padding: 0; background: none; box-shadow: none; border: none;
-  border-top: none;
+  padding: clamp(12px, 3vw, 16px); border-radius: var(--rayon-petit);
+  background: var(--indigo);
 }
-#panneau .sol-titre { font-size: 17px; }
-#panneau .sol-phrase { font-size: 13px; color: #b9c8bf; }
-#panneau .sol-chiffre strong { font-size: 30px; color: #e9f1ea; }
-#panneau .sol-chiffre span { font-size: 10px; color: #b9c8bf; }
-#panneau .jauge { margin-top: 12px; }
-#panneau .jauge-piste { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .18); }
-#panneau .jauge-curseur { background: #fff; box-shadow: 0 0 0 3px rgba(11, 16, 13, .85); }
-#panneau .jauge-echelle { color: #b9c8bf; font-size: 11px; }
-#panneau .courbe-encart { display: none; } /* trop d'info sur un écran de téléphone en AR */
-#panneau .tuiles { margin-top: 12px; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
-#panneau .tuile { padding: 8px 10px; background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .12); }
-#panneau .tuile-valeur { font-size: 15px; }
-#panneau .tuile-nom { font-size: 10.5px; color: #b9c8bf; }
-#panneau .sol-quand { margin-top: 12px; padding-top: 10px; border-top-color: rgba(255, 255, 255, .14); font-size: 11.5px; color: #b9c8bf; }
+#panneau .sol-haut {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+}
+/* Même aplat que le verdict du tableau de bord */
+#panneau .sol-titre {
+  display: inline-flex; align-items: center; align-self: flex-start;
+  margin: 0; padding: 8px 12px; border-radius: 6px;
+  font-size: 16px; font-weight: 700;
+  background: var(--etat); color: var(--nuit);
+}
+#panneau .sol-phrase { margin: 5px 0 0; font-size: 12.5px; color: var(--blanc); }
+#panneau .sol-chiffre { text-align: right; }
+#panneau .sol-chiffre strong {
+  display: block; font-size: 30px; font-weight: 300; line-height: 1;
+  letter-spacing: -.04em; font-variant-numeric: tabular-nums;
+}
+#panneau .sol-chiffre span {
+  display: block; margin-top: 3px; font-size: 10px; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--blanc);
+}
 
-#panneau .plants { margin-top: 14px; }
-#panneau .plants-titre { font-size: 11px; color: #b9c8bf; }
-#panneau .grille { gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
-#panneau .carte { padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, .07); box-shadow: none; }
+#panneau .jauge { margin-top: 14px; }
+#panneau .jauge-piste {
+  position: relative; height: 12px; border-radius: 4px; background: var(--nuit);
+}
+#panneau .jauge-bonne { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--etat); }
+#panneau .jauge-curseur {
+  position: absolute; top: -4px; bottom: -4px; width: 5px; margin-left: -2.5px;
+  border-radius: 3px; background: var(--blanc);
+}
+#panneau .jauge-echelle {
+  display: flex; justify-content: space-between; gap: 8px;
+  margin-top: 8px; font-size: 10.5px; color: var(--blanc);
+  font-variant-numeric: tabular-nums;
+}
+#panneau .jauge-plage { font-weight: 700; color: var(--blanc); }
+
+#panneau .tuiles {
+  display: grid; gap: 7px; margin-top: 13px;
+  grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
+}
+#panneau .tuile { padding: 8px 10px; border-radius: 6px; background: var(--nuit); }
+#panneau .tuile-valeur {
+  display: block; font-size: 14.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+#panneau .tuile-nom { display: block; margin-top: 2px; font-size: 10px; color: var(--lavande-pale); }
+#panneau .sol-quand {
+  margin: 12px 0 0; padding-top: 10px;
+  border-top: 1.5px solid rgba(255, 255, 255, .25);
+  font-size: 11px; color: var(--blanc);
+}
+
+#panneau .plants { margin-top: 10px; }
+#panneau .plants-titre {
+  margin: 0 2px 7px; font-size: 10.5px; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--nuit);
+}
+#panneau .grille { grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr)); }
+#panneau .carte { padding: 10px 12px; }
 #panneau .carte-nom { font-size: 14px; }
-#panneau .carte-espece { font-size: 12px; }
-#panneau .carte-latin, #panneau .carte-lieu { font-size: 11px; color: #b9c8bf; }
+#panneau .carte-espece { font-size: 11.5px; }
+#panneau .carte-latin, #panneau .carte-lieu { font-size: 10.5px; }
 #panneau .carte-code { display: none; }
