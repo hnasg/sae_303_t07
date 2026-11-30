@@ -1,44 +1,344 @@
-body { margin: 0; font-family: system-ui, sans-serif; }
+/* ============================================================
+   T07 · Jardin de l'IUT — feuille de style commune
+   Une seule palette, réglée par des variables : les deux pages
+   et les quatre états du sol s'en servent.
+   ============================================================ */
 
-/* ---------- Tableau de bord ---------- */
-.dashboard { background: #f3f6f2; color: #14201a; }
-.entete {
-  position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 12px 16px; background: #fff; box-shadow: 0 1px 0 #dfe6e0;
+:root {
+  --fond: #eef2ec;
+  --surface: #ffffff;
+  --encre: #14201a;
+  --encre-douce: #5c6b62;
+  --trait: #dde5de;
+  --accent: #1f7a4d;
+  --rayon: 18px;
+  --ombre: 0 1px 2px rgba(20, 32, 26, .06), 0 8px 24px -12px rgba(20, 32, 26, .18);
 }
-.entete h1 { margin: 0; font-size: clamp(18px, 4vw, 26px); }
+
+/* Couleur de l'état du sol : héritée par tout ce qui est dans le bloc */
+[data-sol] { --etat: #7b8a82; --etat-doux: #eef2ef; }
+[data-sol="ok"] { --etat: #1f7a4d; --etat-doux: #e7f3ec; }
+[data-sol="dry"] { --etat: #c96a16; --etat-doux: #fbeee0; }
+[data-sol="wet"] { --etat: #2b6fd9; --etat-doux: #e4edfb; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ============================================================
+   Tableau de bord
+   ============================================================ */
+
+.dashboard { background: var(--fond); color: var(--encre); }
+
+.entete {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 14px clamp(16px, 4vw, 32px);
+  /* La première ligne est le repli des navigateurs qui ignorent color-mix() */
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--trait);
+}
+.entete-texte { min-width: 0; }
+.entete-sur {
+  margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--encre-douce);
+}
+.entete h1 {
+  margin: 2px 0 0; font-size: clamp(19px, 4.2vw, 28px); line-height: 1.2;
+  letter-spacing: -.01em;
+}
+.entete-sous { margin: 2px 0 0; font-size: 13px; color: var(--encre-douce); }
+
 .bouton-ar {
-  flex: none; padding: 10px 18px; border-radius: 999px; background: #1f7a4d; color: #fff;
-  font-weight: 700; text-decoration: none;
+  flex: none; display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 20px; border-radius: 999px;
+  background: var(--accent); color: #fff;
+  font-weight: 650; font-size: 15px; text-decoration: none;
+  box-shadow: 0 6px 16px -8px rgba(31, 122, 77, .9);
+  transition: transform .15s ease, background .15s ease;
+}
+.bouton-ar:hover { background: #1a6841; transform: translateY(-1px); }
+.bouton-ar:active { transform: translateY(0); }
+.bouton-ar span { font-size: 17px; }
+
+#contenu {
+  max-width: 1080px; margin: 0 auto;
+  padding: clamp(16px, 3vw, 28px) clamp(16px, 4vw, 32px) 56px;
+}
+.zone + .zone { margin-top: 36px; }
+
+.message {
+  margin: 0 0 16px; padding: 14px 18px; border-radius: 14px;
+  background: var(--surface); color: var(--encre-douce); box-shadow: var(--ombre);
+}
+.hors-ligne {
+  background: #fbeee0; color: #7a4310; font-weight: 600;
+}
+
+/* ---------- Le bloc « état du sol » ---------- */
+
+.sol-bloc {
+  padding: clamp(18px, 3vw, 26px);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  box-shadow: var(--ombre);
+  border-top: 4px solid var(--etat);
+}
+
+.sol-haut {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 20px; flex-wrap: wrap;
+}
+.sol-verdict { min-width: 0; flex: 1 1 240px; }
+.sol-titre {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0; font-size: clamp(20px, 3.4vw, 27px); font-weight: 700;
+  letter-spacing: -.015em; color: var(--etat);
+}
+/* La pastille redit l'état par la forme, pas seulement par la couleur */
+.sol-titre::before {
+  content: ""; flex: none; width: 13px; height: 13px; border-radius: 50%;
+  background: var(--etat); box-shadow: 0 0 0 4px var(--etat-doux);
+}
+.sol-phrase { margin: 6px 0 0; color: var(--encre-douce); font-size: 15px; }
+
+.sol-chiffre { flex: none; text-align: right; }
+.sol-chiffre strong {
+  display: block; font-size: clamp(34px, 8vw, 52px); line-height: 1;
+  font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums;
+  color: var(--encre);
+}
+.sol-chiffre span {
+  display: block; margin-top: 4px; font-size: 12px; font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--encre-douce);
+}
+
+/* ---------- La jauge d'humidité ---------- */
+
+.jauge { margin-top: 22px; }
+.jauge-piste {
+  position: relative; height: 14px; border-radius: 999px;
+  background: var(--fond); border: 1px solid var(--trait);
+}
+/* La plage correcte annoncée par l'API (min/max de soil_status) */
+.jauge-bonne {
+  position: absolute; top: 0; bottom: 0;
+  /* Repli : un aplat clair si color-mix() n'est pas compris */
+  background: var(--etat-doux);
+  background: repeating-linear-gradient(
+    -45deg, var(--etat-doux) 0 6px, color-mix(in srgb, var(--etat) 18%, transparent) 6px 12px);
+  border-left: 2px solid var(--etat);
+  border-right: 2px solid var(--etat);
+  border-left-color: color-mix(in srgb, var(--etat) 45%, transparent);
+  border-right-color: color-mix(in srgb, var(--etat) 45%, transparent);
+}
+/* La valeur du moment */
+.jauge-curseur {
+  position: absolute; top: -5px; bottom: -5px; width: 5px; margin-left: -2.5px;
+  border-radius: 999px; background: var(--encre);
+  box-shadow: 0 0 0 3px var(--surface), 0 2px 6px rgba(20, 32, 26, .35);
+}
+.jauge-echelle {
+  display: flex; justify-content: space-between; gap: 8px;
+  margin-top: 9px; font-size: 12px; color: var(--encre-douce);
+  font-variant-numeric: tabular-nums;
+}
+.jauge-plage { font-weight: 650; color: var(--etat); }
+
+/* ---------- La courbe 24 h ---------- */
+
+.courbe-encart { margin: 22px 0 0; }
+.courbe {
+  display: block; width: 100%; height: 72px;
+  border-radius: 12px; background: var(--fond);
+}
+.courbe-aire {
+  fill: var(--etat-doux); /* repli sans color-mix() */
+  fill: color-mix(in srgb, var(--etat) 14%, transparent);
+}
+.courbe-ligne {
+  fill: none; stroke: var(--etat); stroke-width: 2;
+  stroke-linejoin: round; stroke-linecap: round;
+  /* Le SVG est étiré en largeur (preserveAspectRatio="none") : sans ça,
+     le trait serait épaissi horizontalement et aminci verticalement. */
+  vector-effect: non-scaling-stroke;
+}
+.courbe-encart figcaption {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+  margin-top: 9px; font-size: 12.5px; color: var(--encre-douce);
+}
+.tendance {
+  margin: 0; padding: 3px 10px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 650;
+  background: var(--fond); color: var(--encre-douce);
+}
+.tendance[data-sens="baisse"] { background: #fbeee0; color: #7a4310; }
+.tendance[data-sens="hausse"] { background: #e4edfb; color: #1d4a92; }
+
+/* ---------- Les mesures secondaires ---------- */
+
+.tuiles {
+  display: grid; gap: 10px; margin-top: 22px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+}
+.tuile {
+  padding: 12px 14px; border-radius: 13px;
+  background: var(--fond); border: 1px solid var(--trait);
+}
+.tuile-valeur {
+  display: block; font-size: 19px; font-weight: 700;
+  font-variant-numeric: tabular-nums; letter-spacing: -.015em;
+}
+.tuile-nom {
+  display: block; margin-top: 3px; font-size: 12px; color: var(--encre-douce);
+}
+
+.sol-quand {
+  margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--trait);
+  font-size: 12.5px; color: var(--encre-douce);
+}
+
+/* ---------- Les cartes de plants ---------- */
+
+.plants { margin-top: 28px; }
+.plants-titre {
+  margin: 0 0 12px; font-size: 13px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--encre-douce);
 }
 .grille {
-  display: grid; gap: 12px; padding: 16px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
 }
-.carte { padding: 12px 16px; border-radius: 12px; background: #fff; border-left: 6px solid #9db3a5; }
-.carte h2 { margin: 0 0 6px; font-size: 17px; }
-.carte p { margin: 2px 0; }
-.carte[data-sol="dry"] { border-left-color: #d9822b; }
-.carte[data-sol="wet"] { border-left-color: #2b7bd9; }
-.carte[data-sol="ok"] { border-left-color: #1f7a4d; }
+.carte {
+  position: relative; overflow: hidden;
+  padding: 16px 18px; border-radius: var(--rayon);
+  background: var(--surface); box-shadow: var(--ombre);
+}
+/* Le liseré reprend l'état du sol de la zone du plant */
+.carte::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+  background: var(--etat);
+}
+.carte-nom { margin: 0; font-size: 18px; letter-spacing: -.01em; }
+.carte-espece { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--etat); }
+.carte-latin { margin: 1px 0 0; font-size: 13px; font-style: italic; color: var(--encre-douce); }
+.carte-lieu { margin: 10px 0 0; font-size: 13px; color: var(--encre-douce); }
+.carte-code {
+  margin: 8px 0 0; font-size: 11px; letter-spacing: .08em;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color: var(--encre-douce); opacity: .75;
+}
 
-/* ---------- Mode AR ---------- */
+/* ---------- Mode sombre ---------- */
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fond: #101713;
+    --surface: #18211c;
+    --encre: #e9f1ea;
+    --encre-douce: #9aaaa0;
+    --trait: #2a362e;
+    --accent: #2f9d66;
+    --ombre: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 28px -14px rgba(0, 0, 0, .8);
+  }
+  [data-sol] { --etat: #93a79b; --etat-doux: #202b24; }
+  [data-sol="ok"] { --etat: #4cbd83; --etat-doux: #15291e; }
+  [data-sol="dry"] { --etat: #e59a4c; --etat-doux: #2c2015; }
+  [data-sol="wet"] { --etat: #6ea6f5; --etat-doux: #16212f; }
+  .tendance[data-sens="baisse"] { background: #2c2015; color: #e59a4c; }
+  .tendance[data-sens="hausse"] { background: #16212f; color: #6ea6f5; }
+  .hors-ligne { background: #2c2015; color: #e59a4c; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bouton-ar { transition: none; }
+  .bouton-ar:hover { transform: none; }
+}
+
+/* ============================================================
+   Mode AR
+   ============================================================ */
+
 /* MindAR injecte le flux caméra dans le parent de la scène, en z-index -2 :
-   #ar doit créer son propre contexte d'empilement, sinon la vidéo passe derrière la page. */
+   #ar doit créer son propre contexte d'empilement, sinon la vidéo passe derrière
+   le fond de la page et on ne voit qu'un écran noir. */
 #ar { position: fixed; inset: 0; overflow: hidden; isolation: isolate; }
 #ar a-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
 
+.mode-ar { background: #0b100d; }
+
 .retour, #statut {
-  position: fixed; left: 12px; padding: 8px 14px; border-radius: 999px;
-  background: rgba(14, 21, 18, .75); color: #fff; text-decoration: none;
+  position: fixed; z-index: 5;
+  padding: 9px 16px; border-radius: 999px;
+  background: rgba(11, 16, 13, .78);
+  backdrop-filter: blur(6px);
+  color: #fff; font-size: 14px; font-weight: 600; text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, .14);
 }
-.retour { top: 12px; }
-#statut { bottom: 24px; left: 50%; transform: translateX(-50%); margin: 0; white-space: nowrap; }
+.retour { top: 12px; left: 12px; }
+#statut {
+  bottom: 22px; left: 50%; transform: translateX(-50%); margin: 0;
+  max-width: calc(100vw - 32px); text-align: center;
+}
 #statut[hidden] { display: none; }
 
 #panneau {
-  position: fixed; left: 12px; right: 12px; bottom: 12px; max-height: 45vh; overflow: auto;
-  padding: 12px 16px; border-radius: 16px; background: rgba(14, 21, 18, .8); color: #eaf5ee;
+  position: fixed; z-index: 5; left: 10px; right: 10px; bottom: 10px;
+  max-height: 52vh; overflow: auto;
+  padding: 14px 16px 16px; border-radius: 20px;
+  background: rgba(11, 16, 13, .86);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, .14);
+  color: #e9f1ea;
 }
 #panneau[hidden] { display: none; }
-#panneau .carte { background: transparent; padding: 6px 0 6px 12px; margin-top: 8px; }
+
+.panneau-titre {
+  margin: 0 0 10px; font-size: 15px; font-weight: 700;
+  display: flex; align-items: center; gap: 8px;
+}
+.panneau-titre em {
+  font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; padding: 3px 8px; border-radius: 999px;
+  background: var(--accent); color: #fff;
+}
+.panneau-titre[data-notre="non"] em { background: rgba(255, 255, 255, .16); }
+
+/* Dans le panneau AR, les blocs reprennent la même structure mais à plat :
+   pas de carte blanche par-dessus la caméra, juste du texte lisible. */
+#panneau .sol-bloc {
+  padding: 0; background: none; box-shadow: none; border: none;
+  border-top: none;
+}
+#panneau .sol-titre { font-size: 17px; }
+#panneau .sol-phrase { font-size: 13px; color: #b9c8bf; }
+#panneau .sol-chiffre strong { font-size: 30px; color: #e9f1ea; }
+#panneau .sol-chiffre span { font-size: 10px; color: #b9c8bf; }
+#panneau .jauge { margin-top: 12px; }
+#panneau .jauge-piste { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .18); }
+#panneau .jauge-curseur { background: #fff; box-shadow: 0 0 0 3px rgba(11, 16, 13, .85); }
+#panneau .jauge-echelle { color: #b9c8bf; font-size: 11px; }
+#panneau .courbe-encart { display: none; } /* trop d'info sur un écran de téléphone en AR */
+#panneau .tuiles { margin-top: 12px; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+#panneau .tuile { padding: 8px 10px; background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .12); }
+#panneau .tuile-valeur { font-size: 15px; }
+#panneau .tuile-nom { font-size: 10.5px; color: #b9c8bf; }
+#panneau .sol-quand { margin-top: 12px; padding-top: 10px; border-top-color: rgba(255, 255, 255, .14); font-size: 11.5px; color: #b9c8bf; }
+
+#panneau .plants { margin-top: 14px; }
+#panneau .plants-titre { font-size: 11px; color: #b9c8bf; }
+#panneau .grille { gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
+#panneau .carte { padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, .07); box-shadow: none; }
+#panneau .carte-nom { font-size: 14px; }
+#panneau .carte-espece { font-size: 12px; }
+#panneau .carte-latin, #panneau .carte-lieu { font-size: 11px; color: #b9c8bf; }
+#panneau .carte-code { display: none; }

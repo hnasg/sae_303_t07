@@ -3,15 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14201a">
   <title>T07 · Notre coin du jardin</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="dashboard">
   <header class="entete">
-    <h1 id="titre">Chargement…</h1>
-    <a class="bouton-ar" href="ar.html">Mode AR</a>
+    <div class="entete-texte">
+      <p class="entete-sur">Jardin de l’IUT</p>
+      <h1 id="titre">Chargement…</h1>
+      <p class="entete-sous" id="sous-titre"></p>
+    </div>
+    <a class="bouton-ar" href="ar.html">
+      <span aria-hidden="true">◎</span> Mode AR
+    </a>
   </header>
-  <main id="plants" class="grille"></main>
+
+  <main id="contenu">
+    <p class="message" id="message">Lecture des sondes…</p>
+  </main>
 
   <script src="commun.js"></script>
   <script src="dashboard.js"></script>

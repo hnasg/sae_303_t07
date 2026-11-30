@@ -62,13 +62,31 @@ async function trackerTrouve(cible) {
   statut.hidden = true;
   const notre = cible.tracker.slug === MON_TRACKER;
 
-  const titre = document.createElement('h2');
-  titre.textContent = notre ? 'Notre tracker' : cible.tracker.name + ' (' + cible.tracker.group + ')';
+  // Le titre s'affiche tout de suite, avant même que l'API ait répondu
+  const titre = el('p', 'panneau-titre');
+  titre.dataset.notre = notre ? 'oui' : 'non';
+  titre.append(
+    el('em', null, notre ? 'Notre zone' : 'Autre groupe'),
+    el('span', null, cible.tracker.name),
+  );
   panneau.replaceChildren(titre);
   panneau.hidden = false;
 
   const plants = await lirePlants(cible.plants);
-  if (visible === cible) panneau.append(...plants.map(creerCarte)); // toujours visé ?
+  // Le temps que l'API réponde, on a pu viser un autre tracker : sans ce test,
+  // le panneau afficherait les plants du précédent.
+  if (visible !== cible || !plants.length) return;
+
+  // Même blocs que le tableau de bord, le CSS les met à plat sur la caméra.
+  // Pas d'historique ici : la courbe n'a pas sa place sur un écran en AR.
+  panneau.append(creerBlocSol(plants[0]));
+
+  const bloc = el('section', 'plants');
+  bloc.append(el('h2', 'plants-titre', plants.length > 1 ? 'Les plants' : 'Le plant'));
+  const grille = el('div', 'grille');
+  grille.append(...plants.map(creerCarte));
+  bloc.append(grille);
+  panneau.append(bloc);
 }
 
 function trackerPerdu(cible) {
