@@ -1,0 +1,13 @@
+{
+  "data": {
+    "code": "FAKE-01",
+    "name": "Cerise",
+    "species": { "common_name": "Ciste de Crète", "...": "..." },
+    "latest": [
+      { "sensor": "soil_moisture", "label": "Humidité du sol", "unit": "%", "v": 15.4, "t": "2026-11-25T17:44:06Z" },
+      { "sensor": "soil_temperature", "label": "Température du sol", "unit": "°C", "v": 12.1, "t": "..." },
+      { "sensor": "epsilon", "label": "Permittivité diélectrique", "unit": null, "v": 8.3, "t": "..." }
+    ],
+    "soil_status": { "state": "ok", "label": "correct", "min": 5.0, "max": 25.0 }
+  }
+}
