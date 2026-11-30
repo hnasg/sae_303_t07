@@ -2,21 +2,26 @@ const scene = document.querySelector('a-scene');
 const statut = document.querySelector('#statut');
 const panneau = document.querySelector('#panneau');
 
-// La palette du dessin, en dur : A-Frame ne lit pas les variables CSS
+// La palette du décor 3D, en dur : A-Frame ne lit pas les variables CSS.
+// Elle est volontairement plus lumineuse que celle du tableau de bord : ces
+// aplats sont posés sur l'image de la caméra, pas sur du blanc.
 const COULEURS = {
-  lavande: '#b5aedd',
-  indigo: '#595bfa',
-  nuit: '#211175',
-  menthe: '#5ad29a',
-  turquoise: '#23abb4',
-  orchidee: '#c26bfd',
+  foret: '#1d3a2b',        // le vert sombre : tiges, cernes, bandeaux
+  feuille: '#3f8f63',      // le vert du feuillage au repos
+  feuilleClaire: '#8dbfa3', // les plages claires sur le vert sombre
+  vert: '#277a4d',        // le bandeau de notre tracker (blanc dessus : 5,3:1)
+  violet: '#7a63c8',      // les fleurs bleues et violettes
+  rose: '#c4466f',        // les fleurs roses et rouges
+  jaune: '#e8c23d',       // les fleurs jaunes
   blanc: '#ffffff',
 };
+// Les trois états du sol, en version lumineuse : ces aplats se lisent sur le
+// vert sombre de la jauge et par-dessus l'image de la caméra.
 const COULEUR_ETAT = {
-  ok: COULEURS.menthe,
-  wet: COULEURS.turquoise,
-  dry: COULEURS.orchidee,
-  unknown: COULEURS.lavande,
+  ok: '#43b87c',
+  wet: '#37a6c6',
+  dry: '#e07b2a',
+  unknown: '#9aa8a0',
 };
 
 // Repère d'une ancre : origine au centre du tracker, largeur du tracker = 1,
@@ -85,16 +90,17 @@ function formeDe(espece) {
 // la sauge de Russell rouge, même si « blanc » et « pourpre » apparaissent après.
 const TEINTES_FLEUR = [
   [/blanc/, COULEURS.blanc],
-  [/bleu|violet|lavande|mauve|lilas|pourpre/, COULEURS.lavande],
-  [/rose|rouge|écarlate|ecarlate|orange|corail/, COULEURS.orchidee],
-  [/jaune|vert/, COULEURS.menthe],
+  [/bleu|violet|lavande|mauve|lilas|pourpre/, COULEURS.violet],
+  [/rose|rouge|écarlate|ecarlate|orange|corail/, COULEURS.rose],
+  [/jaune/, COULEURS.jaune],
+  [/vert/, COULEURS.feuilleClaire],
 ];
 
-// La palette du dessin n'a ni jaune ni rouge : les teintes chaudes sont rendues
-// par la couleur la plus proche qu'elle contienne. Convention graphique assumée.
+// La couleur retenue est la vraie couleur annoncée par l'espèce : blanc, violet,
+// rose, jaune ou vert. Rien n'est ramené de force dans une palette décorative.
 function couleurFleurDe(espece) {
   const texte = ((espece && espece.flower_colors) || '').toLowerCase();
-  let couleur = COULEURS.lavande;
+  let couleur = COULEURS.violet;
   let position = Infinity;
   for (const [motif, teinte] of TEINTES_FLEUR) {
     const trouve = texte.match(motif);
@@ -125,7 +131,7 @@ function masse(largeur, hauteur, x, y, z) {
     radius: 1,
     scale: (largeur / 2).toFixed(4) + ' ' + (hauteur / 2).toFixed(4) + ' 1',
     position: x.toFixed(4) + ' ' + y.toFixed(4) + ' ' + (z || 0).toFixed(4),
-    material: PLAT, color: COULEURS.menthe,
+    material: PLAT, color: COULEURS.feuille,
   });
 }
 
@@ -139,14 +145,14 @@ function feuille(longueur, largeur, x, y, z) {
     radius: 1,
     scale: (largeur / 2).toFixed(4) + ' ' + (longueur / 2).toFixed(4) + ' 1',
     position: '0 ' + (longueur / 2).toFixed(4) + ' 0',
-    material: PLAT, color: COULEURS.menthe,
+    material: PLAT, color: COULEURS.feuille,
   });
   monture.append(lame);
   monture.lame = lame;
   return monture;
 }
 
-// Une tige : un rectangle fin en bleu nuit, pivotant autour de sa base
+// Une tige : un rectangle fin en vert sombre, pivotant autour de sa base
 function tige(hauteur, epaisseur, x, angle, z) {
   const pivot = a('a-entity', {
     position: x.toFixed(4) + ' 0 ' + (z || 0).toFixed(4),
@@ -155,7 +161,7 @@ function tige(hauteur, epaisseur, x, angle, z) {
   pivot.append(a('a-plane', {
     width: epaisseur, height: hauteur,
     position: '0 ' + (hauteur / 2).toFixed(4) + ' 0',
-    material: PLAT, color: COULEURS.nuit,
+    material: PLAT, color: COULEURS.foret,
   }));
   pivot.hauteur = hauteur;
   return pivot;
@@ -165,10 +171,10 @@ function tige(hauteur, epaisseur, x, angle, z) {
 // sommet d'une plante coiffée d'une fleur tombe quand même pile sur 1.
 const CERNE = 1.24;
 
-// Une fleur : un disque de la couleur de l'espèce posé sur un disque bleu nuit
+// Une fleur : un disque de la couleur de l'espèce posé sur un disque vert sombre
 // un peu plus grand. Ce cerne la détache du feuillage même quand l'état du sol
 // donne à celui-ci la même teinte — le ciste a des fleurs roses, et « sec »
-// colore le feuillage en orchidée : sans cerne, ses fleurs disparaîtraient.
+// colore le feuillage en terre cuite : sans cerne, ses fleurs s'y fondraient.
 function fleur(taille, x, y, z, couleur) {
   const groupe = a('a-entity', {
     position: x.toFixed(4) + ' ' + y.toFixed(4) + ' ' + z.toFixed(4),
@@ -176,7 +182,7 @@ function fleur(taille, x, y, z, couleur) {
   groupe.append(a('a-circle', {
     radius: 1,
     scale: (taille / 2 * CERNE).toFixed(4) + ' ' + (taille / 2 * CERNE).toFixed(4) + ' 1',
-    material: PLAT, color: COULEURS.nuit,
+    material: PLAT, color: COULEURS.foret,
   }));
   const disque = a('a-circle', {
     radius: 1,
@@ -206,7 +212,7 @@ function creerBuisson(l, couleurFleur) {
   plante.append(a('a-plane', {
     width: l * 0.07, height: 0.45,
     position: '0 0.22 0',
-    material: PLAT, color: COULEURS.nuit,
+    material: PLAT, color: COULEURS.foret,
   }));
 
   // La masse principale est centrée à 0,66 et fait 0,68 de haut : son sommet
@@ -390,16 +396,16 @@ function creerJauge3d() {
 
   jauge.append(a('a-plane', {
     width: LARGEUR_JAUGE, height: 0.075,
-    material: PLAT, color: COULEURS.nuit,
+    material: PLAT, color: COULEURS.foret,
   }));
 
   const bonne = a('a-plane', {
     width: 0.001, height: 0.075, position: '0 0 0.002',
-    material: PLAT, color: COULEURS.lavande,
+    material: PLAT, color: COULEURS.feuilleClaire,
   });
   const remplissage = a('a-plane', {
     width: 0.001, height: 0.045, position: '0 0 0.004',
-    material: PLAT, color: COULEURS.menthe,
+    material: PLAT, color: COULEURS.feuille,
   });
   const curseur = a('a-plane', {
     width: 0.018, height: 0.105, position: '0 0 0.006',
@@ -423,7 +429,7 @@ function creerAncre(cible) {
   // --- le bandeau de titre, au-dessus du tracker ---
   ancre.append(a('a-plane', {
     width: 1, height: 0.25, position: '0 0.65 0',
-    material: PLAT, color: notre ? COULEURS.menthe : COULEURS.nuit,
+    material: PLAT, color: notre ? COULEURS.vert : COULEURS.foret,
   }));
   ancre.append(a('a-text', {
     value: sansAccents(notre ? cible.tracker.name : cible.tracker.group),
@@ -431,7 +437,7 @@ function creerAncre(cible) {
     width: 0.95,      // la largeur du bandeau
     'wrap-count': 30, // taille du texte : 30 caractères par ligne
     position: '0 0.65 0.01',
-    color: notre ? COULEURS.nuit : COULEURS.blanc,
+    color: COULEURS.blanc,
   }));
 
   // --- les plantes, qui montent du bas du tracker ---
@@ -446,6 +452,13 @@ function creerAncre(cible) {
   jauge.setAttribute('position', '0 -0.62 0.02');
   ancre.append(jauge);
 
+  // Le texte de la valeur est posé sur l'image de la caméra : sans fond opaque,
+  // il se lirait par-dessus ce que filme l'objectif, donc par-dessus n'importe
+  // quoi. Le bandeau vert sombre lui garantit 12,4:1 en toutes circonstances.
+  ancre.append(a('a-plane', {
+    width: 0.86, height: 0.125, position: '0 -0.75 0.015',
+    material: PLAT, color: COULEURS.foret,
+  }));
   const valeur = a('a-text', {
     value: '...', align: 'center', width: 0.8, 'wrap-count': 26,
     position: '0 -0.75 0.02', color: COULEURS.blanc,
@@ -470,8 +483,8 @@ function majVegetal(plante, etat, couleur) {
   const sec = etat === 'dry';
 
   plante.feuillage.forEach((noeud, i) => {
-    // Une masse sur trois reste en bleu nuit, comme les feuillages du dessin
-    noeud.setAttribute('color', i % 3 === 2 ? COULEURS.nuit : couleur);
+    // Une masse sur trois reste en vert sombre, comme les feuillages du dessin
+    noeud.setAttribute('color', i % 3 === 2 ? COULEURS.foret : couleur);
   });
 
   for (const monture of plante.montures) {
@@ -551,7 +564,7 @@ function majDecor(ancre, plants, especes) {
   if (!ancre.decor) return;
   const premier = plants[0];
   const etat = etatDe(premier);
-  const couleur = COULEUR_ETAT[etat] || COULEURS.lavande;
+  const couleur = COULEUR_ETAT[etat] || COULEUR_ETAT.unknown;
 
   peuplerJardin(ancre.decor, plants, especes);
   for (const plante of ancre.decor.plantes) majVegetal(plante, etat, couleur);
@@ -562,7 +575,8 @@ function majDecor(ancre, plants, especes) {
   const humidite = mesure(premier, 'soil_moisture');
   ancre.decor.valeur.setAttribute('value',
     sansAccents(formater(humidite) + '  ' + ETATS[etat].mot));
-  ancre.decor.valeur.setAttribute('color', couleur);
+  // Le texte reste blanc sur son fond vert sombre : la couleur de l'état est
+  // déjà portée par le remplissage de la jauge et par le feuillage.
 
   // Un balancement discret, une seule animation par plante plutôt qu'une par feuille
   if (!MOINS_DE_MOUVEMENT) {

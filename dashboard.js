@@ -58,7 +58,7 @@ function creerFeuillage() {
     forme.setAttribute('fill', couleur);
     const nervure = document.createElementNS(NS, 'path');
     nervure.setAttribute('d', 'M0,-6 L0,-84');
-    nervure.setAttribute('stroke', 'var(--nuit)');
+    nervure.setAttribute('stroke', 'var(--papier)');
     nervure.setAttribute('stroke-width', '3');
     nervure.setAttribute('fill', 'none');
     g.append(forme, nervure);
@@ -66,8 +66,8 @@ function creerFeuillage() {
   };
 
   svg.append(
-    feuille(-52, 0.9, 'var(--nuit)', -28),
-    feuille(34, 0.78, 'var(--lavande)', 26),
+    feuille(-52, 0.9, 'var(--foret)', -28),
+    feuille(34, 0.78, 'var(--feuille-claire)', 26),
     feuille(-10, 1.05, 'var(--etat)', 0),
   );
   return svg;
