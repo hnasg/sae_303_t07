@@ -1,7 +1,11 @@
 const titre = document.querySelector('#titre');
-const stats = document.querySelector('#stats');
 const compteurs = document.querySelector('#compteurs');
 const contenu = document.querySelector('#contenu');
+
+// La façon de voir l'humidité que l'on a choisie. Elle vit en dehors des
+// fonctions d'affichage : le tableau de bord se reconstruit toutes les minutes,
+// et sans ça il reviendrait à la vue par défaut sous les doigts de la personne.
+let vueChoisie = 'barres';
 
 // Regroupe les plants par sonde : les mesures sont celles du sol, pas celles
 // d'un plant en particulier, donc une sonde = un jeu de fenêtres.
@@ -18,8 +22,8 @@ function grouperParSonde(plants) {
 }
 
 // ===== La fenêtre =====
-// Un cadre lavande, une barre de titre avec les trois boutons du dessin,
-// et un contenu sur fond indigo. Toutes les cartes passent par là.
+// Un cadre vert pâle, une barre de titre, un contenu blanc.
+// Toutes les cartes passent par là.
 function fenetre(classe, nom, note) {
   const carte = el('article', 'c ' + classe);
 
@@ -27,91 +31,11 @@ function fenetre(classe, nom, note) {
   const titres = el('div', 'c-titres');
   titres.append(el('h2', 'c-titre', nom));
   if (note) titres.append(el('span', 'c-note', note));
-
-  // Décoratifs : ils imitent les boutons de fenêtre du dessin et n'ont aucune
-  // action, donc ils sont masqués aux lecteurs d'écran.
-  const boutons = el('div', 'c-boutons');
-  boutons.setAttribute('aria-hidden', 'true');
-  for (const signe of ['–', '□', '✕']) boutons.append(el('i', null, signe));
-
-  barre.append(titres, boutons);
+  barre.append(titres);
 
   const corps = el('div', 'c-contenu');
   carte.append(barre, corps);
   return { carte, corps };
-}
-
-// Le feuillage du dessin : des aplats francs, sans contour ni dégradé
-function creerFeuillage() {
-  const NS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('class', 'feuillage');
-  svg.setAttribute('viewBox', '0 0 170 150');
-  svg.setAttribute('aria-hidden', 'true');
-
-  const feuille = (rotation, echelle, couleur, dx) => {
-    const g = document.createElementNS(NS, 'g');
-    g.setAttribute('transform',
-      'translate(' + (95 + dx) + ' 150) rotate(' + rotation + ') scale(' + echelle + ')');
-    const forme = document.createElementNS(NS, 'path');
-    forme.setAttribute('d', 'M0,0 C-34,-26 -34,-66 0,-92 C34,-66 34,-26 0,0 Z');
-    forme.setAttribute('fill', couleur);
-    const nervure = document.createElementNS(NS, 'path');
-    nervure.setAttribute('d', 'M0,-6 L0,-84');
-    nervure.setAttribute('stroke', 'var(--papier)');
-    nervure.setAttribute('stroke-width', '3');
-    nervure.setAttribute('fill', 'none');
-    g.append(forme, nervure);
-    return g;
-  };
-
-  svg.append(
-    feuille(-52, 0.9, 'var(--foret)', -28),
-    feuille(34, 0.78, 'var(--feuille-claire)', 26),
-    feuille(-10, 1.05, 'var(--etat)', 0),
-  );
-  return svg;
-}
-
-// ===== La ligne de chiffres sous le titre =====
-
-function remplirStats(plant, historique) {
-  const etat = etatDe(plant);
-  const sol = plant.soil_status;
-
-  const bloc = el('div', 'stats-ligne');
-  bloc.dataset.sol = etat;
-
-  const ajouter = (libelle, noeud) => {
-    const item = el('div', 'stat');
-    item.append(el('span', 'stat-nom', libelle), noeud);
-    bloc.append(item);
-    return item;
-  };
-
-  ajouter('Humidité', el('span', 'pastille pastille--sombre', formater(mesure(plant, 'soil_moisture'))));
-  ajouter('Température', el('span', 'pastille pastille--accent', formater(mesure(plant, 'soil_temperature'))));
-
-  // La zone hachurée reprend la plage correcte annoncée par l'API
-  if (sol) {
-    const haut = hautEchelle(sol, [sol.moisture]);
-    const piste = el('div', 'stat-piste');
-    const bonne = el('div', 'stat-bonne');
-    bonne.style.left = (sol.min / haut) * 100 + '%';
-    bonne.style.width = ((sol.max - sol.min) / haut) * 100 + '%';
-    const curseur = el('div', 'stat-curseur');
-    curseur.style.left = Math.min(100, (sol.moisture / haut) * 100) + '%';
-    piste.append(bonne, curseur);
-    ajouter('Plage correcte ' + sol.min + '–' + sol.max + ' ' + sol.unit, piste)
-      .classList.add('stat--large');
-  }
-
-  ajouter('État', el('span', 'pastille pastille--clair', ETATS[etat].mot));
-
-  const tendance = creerTendance(historique);
-  if (tendance) ajouter('Tendance', tendance);
-
-  stats.replaceChildren(bloc);
 }
 
 function remplirCompteurs(plants) {
@@ -128,26 +52,59 @@ function remplirCompteurs(plants) {
   }));
 }
 
+// ===== Les trois façons de voir l'humidité =====
+//
+// C'est toujours la même mesure. Les barres se comparent heure par heure, la
+// réglette situe la mesure dans la plage correcte, l'anneau la situe sur toute
+// l'échelle. Une seule est affichée à la fois : trois vues du même chiffre
+// posées côte à côte, cela ne fait jamais que trois fois le même chiffre.
+
+function creerCadran(plant) {
+  const cadran = el('div', 'cadran');
+  const centre = el('div', 'cadran-centre');
+  centre.append(
+    el('strong', null, formater(mesure(plant, 'soil_moisture'))),
+    el('span', null, 'humidité du sol'),
+  );
+  cadran.append(creerAnneau(plant.soil_status), centre);
+  return cadran;
+}
+
+const VUES = {
+  barres: {
+    nom: 'Barres',
+    construire: (plant, historique) => creerBarres(historique, plant.soil_status),
+  },
+  plage: {
+    nom: 'Plage',
+    construire: (plant) => creerPlage(plant.soil_status, mesure(plant, 'soil_moisture')),
+  },
+  niveau: {
+    nom: 'Niveau',
+    construire: (plant) => creerCadran(plant),
+  },
+};
+
 // ===== Les fenêtres =====
 
-// Fenêtre haute à gauche : le verdict, en grand, avec le feuillage du dessin
-function carteVerdict(plant) {
+// La grande fenêtre : le verdict, et à côté l'humidité à voir de trois façons.
+function carteZone(plant, historique, cle) {
   const etat = etatDe(plant);
   const mots = ETATS[etat];
   const sol = plant.soil_status;
   const humidite = mesure(plant, 'soil_moisture');
 
-  const { carte, corps } = fenetre('c--verdict', 'Notre zone');
+  const { carte, corps } = fenetre('c--zone', 'Notre zone');
   carte.dataset.sol = etat;
 
-  const haut = el('div');
-  haut.append(
+  // --- à gauche : ce qu'il faut savoir en un coup d'œil ---
+  const resume = el('div', 'zone-resume');
+  resume.append(
     el('p', 'verdict-valeur', formater(humidite)),
     el('p', 'verdict-mesure', 'humidité du sol'),
+    el('p', 'verdict-titre', mots.titre),
+    el('p', 'verdict-phrase', mots.phrase),
   );
-
-  const bas = el('div');
-  bas.append(el('p', 'verdict-titre', mots.titre), el('p', 'verdict-phrase', mots.phrase));
 
   const quand = (sol && sol.measured_at) || (humidite && humidite.t);
   if (quand) {
@@ -155,60 +112,79 @@ function carteVerdict(plant) {
     date.dateTime = quand;
     date.textContent = 'Relevé ' + depuis(quand);
     date.className = 'verdict-quand';
-    bas.append(date);
+    resume.append(date);
   }
 
-  corps.append(creerFeuillage(), haut, bas);
-  return carte;
-}
+  // --- à droite : la même humidité, vue autrement ---
+  const vue = el('div', 'vue');
+  const corpsVue = el('div', 'vue-corps');
+  corpsVue.id = 'vue-' + cle;
 
-// Fenêtre des barres : l'humidité des 24 dernières heures
-function carteHistorique(plant, historique) {
-  const { carte, corps } = fenetre('c--barres', 'Humidité', 'sur 24 h');
-  carte.dataset.sol = etatDe(plant);
+  // Les trois vues sont construites d'avance : la bascule est alors immédiate,
+  // et on sait tout de suite lesquelles sont possibles — sans historique, il ne
+  // reste que l'anneau, et le choix n'a plus lieu d'être proposé.
+  const pretes = {};
+  for (const nom of Object.keys(VUES)) {
+    const noeud = VUES[nom].construire(plant, historique);
+    if (noeud) pretes[nom] = noeud;
+  }
+  const possibles = Object.keys(pretes);
 
-  const barres = creerBarres(historique, plant.soil_status);
-  corps.append(barres || el('p', 'discret', 'Pas d’historique disponible pour cette sonde.'));
-  return carte;
-}
+  const boutons = [];
+  const afficher = (nom) => {
+    corpsVue.replaceChildren(pretes[nom]);
+    for (const bouton of boutons) {
+      bouton.setAttribute('aria-pressed', bouton.dataset.vue === nom ? 'true' : 'false');
+    }
+  };
 
-// Fenêtre de l'anneau : la même valeur, lue autrement
-function carteAnneau(plant) {
-  const { carte, corps } = fenetre('c--anneau', 'Niveau', 'maintenant');
-  carte.dataset.sol = etatDe(plant);
-  const sol = plant.soil_status;
+  const tete = el('div', 'vue-tete');
+  if (possibles.length > 1) {
+    const choix = el('div', 'vue-choix');
+    choix.setAttribute('role', 'group');
+    choix.setAttribute('aria-label', 'Façon de voir l’humidité');
+    for (const nom of possibles) {
+      const bouton = el('button', 'vue-bouton', VUES[nom].nom);
+      bouton.type = 'button';
+      bouton.dataset.vue = nom;
+      bouton.setAttribute('aria-controls', corpsVue.id);
+      bouton.addEventListener('click', () => { vueChoisie = nom; afficher(nom); });
+      boutons.push(bouton);
+      choix.append(bouton);
+    }
+    tete.append(choix);
+  }
 
-  const cadran = el('div', 'cadran');
-  const centre = el('div', 'cadran-centre');
-  centre.append(
-    el('strong', null, formater(mesure(plant, 'soil_moisture'))),
-    el('span', null, 'humidité du sol'),
-  );
-  cadran.append(creerAnneau(sol), centre);
+  const tendance = creerTendance(historique);
+  if (tendance) tete.append(tendance);
+  if (tete.childElementCount) vue.append(tete);
 
-  const pied = el('div', 'cadran-pied');
+  vue.append(corpsVue);
+  afficher(pretes[vueChoisie] ? vueChoisie : possibles[0]);
+
+  // La légende de la bande de fond : sans elle, on ne sait pas ce que la zone
+  // colorée derrière les barres représente, ni ce que hachure la réglette.
   if (sol) {
+    const pied = el('p', 'vue-pied');
     pied.append(el('span', 'pastille pastille--clair',
       'correct : ' + sol.min + '–' + sol.max + ' ' + sol.unit));
+    vue.append(pied);
   }
-  const lien = el('a', 'rond rond--sombre');
-  lien.href = 'ar.html';
-  lien.setAttribute('aria-label', 'Voir cette zone en réalité augmentée');
-  lien.append(el('span', null, '◎'));
-  pied.append(lien);
 
-  corps.append(cadran, pied);
+  const haut = el('div', 'zone-haut');
+  haut.append(resume, vue);
+  corps.append(haut);
   return carte;
 }
 
-// Fenêtre haute à droite : la place du sol sur l'échelle, puis le détail des capteurs
+// Fenêtre de droite : la place du sol sur l'échelle, puis le détail des capteurs
 function carteCapteurs(plant, sonde) {
   const etat = etatDe(plant);
   const { carte, corps } = fenetre('c--capteurs', 'Sonde', sonde ? sonde.name : '—');
   carte.dataset.sol = etat;
   const sol = plant.soil_status;
 
-  // Les trois zones de l'échelle : celle où l'on se trouve est pleine, les autres en sourdine
+  // Les trois zones de l'échelle : celle où l'on se trouve est pleine, les autres pâles
   if (sol) {
     const haut = hautEchelle(sol, [sol.moisture]);
     // L'unité n'est écrite qu'une fois, au milieu : les segments extrêmes sont
@@ -235,7 +211,7 @@ function carteCapteurs(plant, sonde) {
     corps.append(noms, barre);
   }
 
-  // Le panneau bleu nuit : le détail brut, pour qui veut les chiffres
+  // Le panneau vert sombre : le détail brut, pour qui veut les chiffres
   const sombre = el('div', 'panneau-sombre');
   const tete = el('div', 'sombre-tete');
   const recus = plant.latest.filter((m) => m.v !== null).length;
@@ -304,13 +280,11 @@ function cartePlants(plants) {
   return carte;
 }
 
-function creerZone(zone, historique) {
+function creerZone(zone, historique, i) {
   const premier = zone.plants[0];
   const section = el('section', 'zone');
   section.append(
-    carteVerdict(premier),
-    carteHistorique(premier, historique),
-    carteAnneau(premier),
+    carteZone(premier, historique, zone.deviceId || 'zone' + i),
     carteCapteurs(premier, zone.sonde),
     carteDetails(premier, zone.sonde, zone.plants),
     cartePlants(zone.plants),
@@ -334,9 +308,8 @@ async function afficherTableauDeBord() {
       zones.map((zone) => (zone.deviceId ? lireHistorique(zone.deviceId).catch(() => null) : null)),
     );
 
-    remplirStats(plants[0], historiques[0]);
     remplirCompteurs(plants);
-    contenu.replaceChildren(...zones.map((zone, i) => creerZone(zone, historiques[i])));
+    contenu.replaceChildren(...zones.map((zone, i) => creerZone(zone, historiques[i], i)));
   } catch (erreur) {
     console.error(erreur);
     // Un rafraîchissement raté ne doit pas effacer ce qui est déjà affiché :

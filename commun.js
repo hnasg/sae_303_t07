@@ -241,16 +241,63 @@ function creerBarres(historique, sol) {
   });
   piste.append(rangee);
 
-  // Une heure sur quatre sous les barres : assez pour se repérer, sans tout encombrer
+  bloc.append(piste, creerAxe(points));
+  return bloc;
+}
+
+// ===== La réglette de la plage correcte =====
+// Toute l'échelle de la sonde sur une ligne : la plage correcte en hachures,
+// la mesure du moment au curseur. On ne lit pas un chiffre, on lit une place —
+// « au milieu du bon », « tout près du seuil bas ». C'est la seule des trois
+// vues qui répond d'un coup d'œil à « est-ce qu'on est loin du problème ? ».
+function creerPlage(sol, humidite) {
+  if (!sol) return null;
+
+  const haut = hautEchelle(sol, [sol.moisture]);
+  const part = Math.min(100, Math.max(0, (sol.moisture / haut) * 100));
+
+  const bloc = el('div', 'plage');
+  const piste = el('div', 'plage-piste');
+
+  const bonne = el('div', 'plage-bonne');
+  bonne.style.left = (sol.min / haut) * 100 + '%';
+  bonne.style.width = ((sol.max - sol.min) / haut) * 100 + '%';
+
+  const curseur = el('div', 'plage-curseur');
+  curseur.style.left = part + '%';
+
+  const bulle = el('span', 'barre-bulle plage-bulle', formater(humidite));
+  // Centrée sur le curseur, mais jamais à cheval sur le bord : à zéro d'humidité
+  // le curseur est tout à gauche, et la bulle déborderait de la carte.
+  bulle.style.left = 'clamp(34px, ' + part + '%, calc(100% - 34px))';
+
+  piste.append(bonne, curseur, bulle);
+  piste.setAttribute('role', 'img');
+  piste.setAttribute('aria-label', 'Humidité ' + sol.moisture + ' ' + sol.unit +
+    ' sur une échelle de 0 à ' + Math.round(haut) + ' ' + sol.unit +
+    ', plage correcte de ' + sol.min + ' à ' + sol.max + ' ' + sol.unit);
+
+  const echelle = el('div', 'plage-echelle');
+  echelle.append(
+    el('span', null, '0 ' + sol.unit),
+    el('span', null, Math.round(haut) + ' ' + sol.unit),
+  );
+
+  bloc.append(piste, echelle);
+  return bloc;
+}
+
+
+// L’axe des heures sous les barres : une heure sur quatre,
+// assez pour se repérer sans tout encombrer.
+function creerAxe(points) {
   const axe = el('div', 'barres-axe');
-  const dernierIndex = points.length - 1;
+  const dernier = points.length - 1;
   points.forEach((p, i) => {
-    const montrer = i === dernierIndex || (i % 4 === 0 && dernierIndex - i > 2);
+    const montrer = i === dernier || (i % 4 === 0 && dernier - i > 2);
     axe.append(el('span', null, montrer ? heureCourte(p.t) : ''));
   });
-
-  bloc.append(piste, axe);
-  return bloc;
+  return axe;
 }
 
 // La variation sur la période : « −0,1 point en 24 h »

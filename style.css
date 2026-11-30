@@ -121,33 +121,11 @@ body {
   margin-top: clamp(14px, 2.4vw, 24px);
 }
 
-.stats { flex: 1 1 420px; min-width: 0; }
-.stats-ligne { display: flex; align-items: flex-end; gap: clamp(9px, 1.6vw, 18px); flex-wrap: wrap; }
-.stat { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
-.stat--large { flex: 1 1 180px; }
-.stat-nom { font-size: 12px; color: var(--encre-doux); white-space: nowrap; }
-
 .pastille {
   display: inline-block; padding: 7px 15px; border-radius: 6px;
   font-size: 13px; font-weight: 700; white-space: nowrap;
 }
-.pastille--sombre { background: var(--foret); color: var(--blanc); }
-.pastille--accent { background: var(--etat); color: var(--blanc); }
 .pastille--clair { background: var(--cadre-fond); color: var(--encre); }
-
-.stat-piste {
-  position: relative; height: 34px; border-radius: 6px;
-  background: var(--blanc); border: 1.5px solid var(--trait-fort);
-}
-.stat-bonne {
-  position: absolute; top: 0; bottom: 0;
-  background: repeating-linear-gradient(
-    -45deg, transparent 0 7px, var(--etat) 7px 11px);
-}
-.stat-curseur {
-  position: absolute; top: -4px; bottom: -4px; width: 5px; margin-left: -2.5px;
-  border-radius: 3px; background: var(--encre);
-}
 
 .tendance {
   margin: 0; padding: 7px 14px; border-radius: 6px;
@@ -169,16 +147,15 @@ body {
 
 .zone {
   display: grid; gap: clamp(9px, 1.2vw, 14px);
-  grid-template-columns: 1.02fr 1.35fr 1.05fr 1.15fr;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
   grid-template-areas:
-    "verdict barres  anneau   capteurs"
-    "details plants  plants   capteurs";
+    "zone     capteurs"
+    "details  capteurs"
+    "plants   plants";
 }
 .zone + .zone { margin-top: clamp(9px, 1.2vw, 14px); }
 
-.c--verdict { grid-area: verdict; }
-.c--barres { grid-area: barres; }
-.c--anneau { grid-area: anneau; }
+.c--zone { grid-area: zone; }
 .c--capteurs { grid-area: capteurs; }
 .c--details { grid-area: details; }
 .c--plants { grid-area: plants; }
@@ -207,15 +184,6 @@ body {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
-/* Les trois boutons de fenêtre du dessin : décoratifs, masqués aux lecteurs d'écran */
-.c-boutons { display: flex; gap: 4px; flex: none; }
-.c-boutons i {
-  display: flex; align-items: center; justify-content: center;
-  width: 15px; height: 15px; border-radius: 3px;
-  border: 1.5px solid var(--encre-doux); color: var(--encre-doux);
-  font-style: normal; font-size: 8px; line-height: 1;
-}
-
 .c-contenu {
   display: flex; flex-direction: column; flex: 1; min-width: 0;
   padding: clamp(13px, 1.5vw, 18px);
@@ -235,9 +203,15 @@ body {
   border-left: 5px solid var(--fort-dry); margin-bottom: 12px;
 }
 
-/* ---------- Fenêtre « verdict » ---------- */
+/* ---------- La grande fenêtre « Notre zone » ---------- */
 
-.c--verdict .c-contenu { justify-content: space-between; gap: 16px; position: relative; overflow: hidden; }
+/* À gauche le verdict, à droite l'humidité à voir de trois façons. */
+.zone-haut {
+  display: grid; gap: clamp(14px, 2vw, 26px); flex: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+}
+.zone-resume { display: flex; flex-direction: column; min-width: 0; }
+
 .verdict-valeur {
   margin: 0; font-size: clamp(38px, 4.6vw, 58px); font-weight: 300; line-height: 1;
   letter-spacing: -.05em; font-variant-numeric: tabular-nums; color: var(--encre);
@@ -248,24 +222,39 @@ body {
    passe en blanc : 5,3:1 au minimum, quel que soit l'état. */
 .verdict-titre {
   display: inline-flex; align-items: center; align-self: flex-start;
-  margin: 0; padding: 9px 13px; border-radius: 6px;
+  margin: 20px 0 0; padding: 9px 13px; border-radius: 6px;
   font-size: 18px; font-weight: 700;
   background: var(--etat); color: var(--blanc);
 }
-.verdict-phrase { margin: 6px 0 0; font-size: 13px; color: var(--encre); }
+.verdict-phrase { margin: 8px 0 0; font-size: 13px; color: var(--encre); }
+/* Poussée en bas de la colonne : la date d'un relevé se lit en dernier */
 .verdict-quand {
-  display: block; margin-top: 12px; padding-top: 12px;
-  border-top: 1.5px solid var(--trait);
+  display: block; margin-top: auto; padding-top: 16px;
   font-size: 11.5px; color: var(--encre-doux);
 }
-/* Le feuillage du dessin, en aplats francs, recadré par le bord de la fenêtre
-   comme les feuilles qui sortent du cadre dans l'illustration. Il reste
-   derrière le texte : z-index 0 ici, 1 sur les blocs de texte. */
-.feuillage {
-  position: absolute; z-index: 0; right: -22px; top: -22px;
-  width: 44%; max-width: 148px; height: auto; pointer-events: none;
+
+/* --- une mesure, trois lectures --- */
+.vue { display: flex; flex-direction: column; min-width: 0; min-height: 250px; }
+.vue-tete {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
 }
-.c--verdict .c-contenu > div { position: relative; z-index: 1; }
+.vue-choix {
+  display: flex; gap: 4px; padding: 4px;
+  border-radius: var(--rayon-petit); background: var(--papier);
+}
+.vue-bouton {
+  padding: 9px 15px; border: none; border-radius: 5px;
+  background: none; color: var(--encre-doux);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.vue-bouton:hover { color: var(--encre); }
+/* La vue affichée : un aplat plein, pour qu'elle se distingue des deux autres
+   autrement que par une nuance de gris. */
+.vue-bouton[aria-pressed="true"] { background: var(--foret); color: var(--blanc); }
+.vue-bouton:focus-visible { outline: 2.5px solid var(--encre); outline-offset: 2px; }
+.vue-corps { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.vue-pied { margin: 14px 0 0; }
 
 /* ---------- Fenêtre des barres ---------- */
 
@@ -301,10 +290,40 @@ body {
 }
 .barres-axe span { flex: 1; text-align: center; white-space: nowrap; }
 
+/* ---------- La réglette de la plage ---------- */
+/* L'ancienne bande du bandeau, reprise ici en grand : toute l'échelle de la
+   sonde sur une ligne, la plage correcte en hachures, le curseur sur la mesure.
+   Même échelle que les barres et l'anneau — c'est toujours hautEchelle(). */
+.plage {
+  display: flex; flex-direction: column; justify-content: center;
+  flex: 1; gap: 10px; padding-top: 28px; /* la place de la bulle */
+}
+.plage-piste {
+  position: relative; height: 46px; border-radius: 8px;
+  background: var(--blanc); border: 1.5px solid var(--trait-fort);
+}
+/* Les hachures plutôt qu'un aplat : la zone correcte reste lisible sous le
+   curseur, et on ne la confond pas avec une barre de remplissage. */
+.plage-bonne {
+  position: absolute; top: 0; bottom: 0;
+  background: repeating-linear-gradient(
+    -45deg, transparent 0 7px, var(--etat) 7px 11px);
+}
+.plage-curseur {
+  position: absolute; top: -6px; bottom: -6px; width: 5px; margin-left: -2.5px;
+  border-radius: 3px; background: var(--encre);
+}
+/* Posée au-dessus du curseur, comme la bulle du dernier bâton des barres */
+.plage-bulle { bottom: calc(100% + 12px); }
+.plage-echelle {
+  display: flex; justify-content: space-between;
+  font-size: 10.5px; color: var(--encre-doux); font-variant-numeric: tabular-nums;
+}
+
 /* ---------- Fenêtre de l'anneau ---------- */
 
-.c--anneau .c-contenu { justify-content: space-between; }
-.cadran { position: relative; margin: 2px auto; width: 100%; max-width: 200px; }
+/* L'anneau est l'une des trois vues : il se centre dans la zone de vue. */
+.cadran { position: relative; margin: auto; width: 100%; max-width: 210px; }
 .anneau { display: block; width: 100%; height: auto; transform: rotate(-90deg); }
 .anneau-piste { fill: none; stroke: var(--trait-fort); stroke-width: 13; }
 .anneau-arc { fill: none; stroke: var(--etat); stroke-width: 13; stroke-linecap: butt; }
@@ -320,10 +339,6 @@ body {
   letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--encre);
 }
 .cadran-centre span { margin-top: 5px; font-size: 11px; color: var(--encre-doux); }
-.cadran-pied {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; margin-top: 14px;
-}
 
 /* ---------- Fenêtre de la sonde ---------- */
 
@@ -416,7 +431,6 @@ body {
   position: relative; overflow: hidden;
   padding: 13px 15px; border-radius: var(--rayon-petit);
   background: var(--foret); color: var(--blanc);
-  border-left: 5px solid var(--etat-pale);
 }
 .carte-nom { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
 .carte-espece { margin: 3px 0 0; font-size: 12.5px; font-weight: 700; color: var(--etat-pale); }
@@ -436,25 +450,30 @@ body {
   .zone {
     grid-template-columns: 1fr 1fr;
     grid-template-areas:
-      "verdict  barres"
-      "anneau   capteurs"
-      "details  capteurs"
+      "zone     zone"
+      "capteurs details"
       "plants   plants";
   }
+}
+
+/* Le verdict passe au-dessus de la vue quand la fenêtre n'est plus assez large
+   pour les tenir côte à côte. */
+@media (max-width: 860px) {
+  .zone-haut { grid-template-columns: minmax(0, 1fr); }
+  .verdict-quand { margin-top: 14px; }
 }
 
 @media (max-width: 700px) {
   :root { --cadre: 7px; }
   .zone {
     grid-template-columns: 1fr;
-    grid-template-areas: "verdict" "barres" "anneau" "capteurs" "details" "plants";
+    grid-template-areas: "zone" "capteurs" "details" "plants";
   }
   .nav { flex-wrap: wrap; }
   .nav-pilules { order: 3; width: 100%; }
   .accueil-bas { align-items: flex-start; }
   .compteurs { width: 100%; justify-content: space-between; }
   .cadran { max-width: 230px; }
-  .feuillage { max-width: 124px; }
 }
 
 /* ============================================================
