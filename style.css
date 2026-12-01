@@ -271,24 +271,43 @@ body {
   position: absolute; inset: 0;
   display: flex; align-items: flex-end; gap: clamp(2px, .6vw, 6px);
 }
+/* Chaque barre est un bouton : on remet à zéro l'apparence que le navigateur
+   donne aux boutons, et la zone sensible prend toute la hauteur de la colonne.
+   Viser un bâton de 12 px de large au doigt serait autrement intenable. */
 .barre {
-  position: relative; flex: 1; height: 100%;
+  position: relative; flex: 1; height: 100%; min-width: 0;
   display: flex; align-items: flex-end; justify-content: center;
+  padding: 0; border: none; background: none; font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
+.barre:focus-visible { outline: 2.5px solid var(--encre); outline-offset: 2px; border-radius: 4px; }
 .barre-trait { width: 100%; border-radius: 3px; background: var(--gris-barre); }
-.barre[data-actif="oui"] .barre-trait { background: var(--etat); }
+.barre:hover .barre-trait { background: var(--encre-doux); }
+/* La barre choisie porte la couleur de l'état et la bulle. Au chargement c'est
+   la dernière mesure : celle qu'on vient lire. */
+.barre[data-choisi="oui"] .barre-trait { background: var(--etat); }
 .barre-bulle {
   /* « bottom » est posé par le JS, juste au-dessus du sommet de la barre */
   position: absolute; left: 50%; transform: translateX(-50%);
   padding: 4px 9px; border-radius: 5px;
   background: var(--etat); color: var(--blanc);
   font-size: 11.5px; font-weight: 700; white-space: nowrap;
+  display: none;
 }
+.barre[data-choisi="oui"] .barre-bulle { display: block; }
+/* Aux deux bouts, la bulle se range à l'intérieur au lieu de déborder */
+.barre:first-child .barre-bulle { left: 0; transform: none; }
+.barre:last-child .barre-bulle { left: auto; right: 0; transform: none; }
 .barres-axe {
   display: flex; gap: clamp(2px, .6vw, 6px);
   font-size: 10px; color: var(--encre-doux);
 }
 .barres-axe span { flex: 1; text-align: center; white-space: nowrap; }
+/* La mesure choisie, en toutes lettres sous le graphique */
+.barres-detail {
+  margin: 10px 0 0; text-align: center;
+  font-size: 12.5px; font-weight: 600; color: var(--encre);
+}
 
 /* ---------- La réglette de la plage ---------- */
 /* L'ancienne bande du bandeau, reprise ici en grand : toute l'échelle de la

@@ -206,11 +206,31 @@ function creerAnneau(sol) {
 // Barres à base zéro, avec la plage correcte dessinée en fond : on voit à la fois
 // le niveau réel et s'il est dans la bonne zone. Un axe tronqué donnerait
 // l'illusion de grosses variations pour deux dixièmes de point.
+// On peut cliquer chaque barre pour lire la mesure correspondante.
+
+// Le libellé de la mesure choisie : quand, combien, et ce que ça vaut.
+// La plage correcte est rappelée en toutes lettres : « 11,2 % » tout seul ne
+// dit pas si c'est bien ou non, et c'est justement la question qu'on se pose.
+const QUAND_LONG = new Intl.DateTimeFormat('fr-FR', {
+  weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
+});
+function detailMesure(point, unite, sol) {
+  let texte = QUAND_LONG.format(new Date(point.t)) +
+    ' · ' + point.v.toLocaleString('fr-FR') + ' ' + unite;
+  if (sol) {
+    if (point.v < sol.min) texte += ' · sous la plage correcte';
+    else if (point.v > sol.max) texte += ' · au-dessus de la plage correcte';
+    else texte += ' · dans la plage correcte';
+  }
+  return texte;
+}
+
 function creerBarres(historique, sol) {
   const points = ((historique && historique.points) || []).filter((p) => p.v !== null);
   if (!points.length) return null;
 
   const haut = hautEchelle(sol, points.map((p) => p.v));
+  const unite = (historique && historique.unit) || '%';
   const bloc = el('div', 'barres');
 
   const piste = el('div', 'barres-piste');
@@ -221,27 +241,69 @@ function creerBarres(historique, sol) {
     piste.append(bande);
   }
 
+  // Chaque barre est un vrai bouton : cliquable à la souris et au doigt, et
+  // atteignable au clavier. La zone sensible occupe toute la hauteur de la
+  // colonne, pas seulement le bâton : viser 12 px de large est déjà assez
+  // difficile sur un téléphone.
   const rangee = el('div', 'barres-rangee');
+  rangee.setAttribute('role', 'group');
+  rangee.setAttribute('aria-label', 'Mesures heure par heure');
+
+  const detail = el('p', 'barres-detail');
+  detail.setAttribute('aria-live', 'polite');
+  const colonnes = [];
+
+  const choisir = (i) => {
+    colonnes.forEach((colonne, j) => {
+      colonne.dataset.choisi = i === j ? 'oui' : 'non';
+      // Un seul arrêt de tabulation pour les 25 barres : on entre dans le
+      // graphique, puis on le parcourt aux flèches. Vingt-cinq arrêts de
+      // tabulation rendraient le reste de la page inatteignable.
+      colonne.tabIndex = i === j ? 0 : -1;
+    });
+    detail.textContent = detailMesure(points[i], unite, sol);
+  };
+
   points.forEach((p, i) => {
-    const colonne = el('div', 'barre');
-    const dernier = i === points.length - 1;
-    if (dernier) colonne.dataset.actif = 'oui';
+    const colonne = el('button', 'barre');
+    colonne.type = 'button';
+    colonne.setAttribute('aria-label',
+      heureCourte(p.t) + ' : ' + p.v.toLocaleString('fr-FR') + ' ' + unite);
+
     const hauteur = Math.max(3, (p.v / haut) * 100);
     const trait = el('span', 'barre-trait');
     trait.style.height = hauteur + '%';
-    colonne.append(trait);
-    if (dernier) {
-      const bulle = el('span', 'barre-bulle', p.v.toLocaleString('fr-FR') + ' ' + (historique.unit || '%'));
-      // Juste au-dessus du sommet de la barre, pas du haut du graphique :
-      // sinon la bulle vient se poser sur le titre de la carte.
-      bulle.style.bottom = 'calc(' + hauteur + '% + 8px)';
-      colonne.append(bulle);
-    }
+
+    const bulle = el('span', 'barre-bulle', p.v.toLocaleString('fr-FR') + ' ' + unite);
+    // Juste au-dessus du sommet de la barre, pas du haut du graphique :
+    // sinon la bulle vient se poser sur le titre de la carte.
+    bulle.style.bottom = 'calc(' + hauteur + '% + 8px)';
+
+    colonne.append(trait, bulle);
+    colonne.addEventListener('click', () => choisir(i));
+    colonne.addEventListener('focus', () => choisir(i));
+    colonnes.push(colonne);
     rangee.append(colonne);
   });
-  piste.append(rangee);
 
-  bloc.append(piste, creerAxe(points));
+  rangee.addEventListener('keydown', (evenement) => {
+    const pas = { ArrowRight: 1, ArrowLeft: -1, Home: -points.length, End: points.length }[evenement.key];
+    if (!pas) return;
+    evenement.preventDefault();
+    const actuel = colonnes.findIndex((c) => c.dataset.choisi === 'oui');
+    const vise = Math.min(points.length - 1, Math.max(0, actuel + pas));
+    // On choisit explicitement avant de donner le focus : se reposer sur
+    // l'événement « focus » seul laisserait le clavier sans effet si le
+    // document n'a pas le focus au moment de la touche.
+    choisir(vise);
+    colonnes[vise].focus();
+  });
+
+  piste.append(rangee);
+  // La dernière mesure est choisie d'office : c'est celle qu'on vient lire.
+  choisir(points.length - 1);
+
+  bloc.append(piste, creerAxe(points), detail);
   return bloc;
 }
 
