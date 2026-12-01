@@ -63,7 +63,7 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
-.cadre { max-width: 1240px; margin: 0 auto; }
+.cadre { position: relative; max-width: 1240px; margin: 0 auto; }
 
 /* ============================================================
    Navigation
@@ -592,3 +592,26 @@ body {
 #panneau .carte-espece { font-size: 11.5px; }
 #panneau .carte-latin, #panneau .carte-lieu { font-size: 10.5px; }
 #panneau .carte-code { display: none; }
+
+/* ============================================================
+   Le décor végétal
+   ============================================================ */
+
+/* Trois plantes posées dans le vide à droite du titre, aux emplacements de la
+   maquette. Elles ne portent aucune information : masquées aux lecteurs
+   d'écran côté HTML, transparentes au clic, et derrière le texte (z-index 0
+   contre 1 pour le contenu). Sous 860 px le titre prend toute la largeur :
+   il n'y a plus de vide à meubler, elles disparaissent. */
+.deco { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.nav, .accueil, .grille-cartes { position: relative; z-index: 1; }
+
+/* Posées par la droite, et dimensionnées en largeur seulement : chaque SVG
+   garde ses propres proportions. */
+.deco-plante { position: absolute; height: auto; }
+.deco-plante--perles { top: -24px; right: 46px; width: 88px; }
+.deco-plante--suspendue { top: -24px; right: 180px; width: 109px; }
+.deco-plante--feuilles { top: 66px; right: 320px; width: 82px; }
+
+@media (max-width: 860px) {
+  .deco { display: none; }
+}
