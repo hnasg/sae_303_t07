@@ -133,11 +133,23 @@ body {
 /* Les fiches des plants commencent sous les pots du décor, comme sur la maquette */
 .onglet--plantes { margin-top: 60px; }
 
-/* Une bascule posée au-dessus de sa fenêtre, comme sur la maquette */
-.bloc { display: flex; flex-direction: column; gap: clamp(9px, 1.2vw, 14px); min-width: 0; }
+/* La bascule fait corps avec sa fenêtre, comme un onglet de classeur : même
+   vert pâle, aucun espace entre les deux, et le coin haut gauche de la fenêtre
+   devient droit pour prolonger le bord de la bascule. */
+.bloc { display: flex; flex-direction: column; min-width: 0; }
+.bloc > .c { border-top-left-radius: 0; }
 .bascule {
+  position: relative;
   display: flex; align-self: flex-start; gap: 4px; max-width: 100%;
-  padding: 5px; border-radius: var(--rayon-petit); background: var(--cadre-fond);
+  padding: 5px 5px 0; border-radius: var(--rayon) var(--rayon) 0 0;
+  background: var(--cadre-fond);
+}
+/* L'arrondi rentrant à la jonction, à droite de la bascule : sans lui, l'angle
+   droit entre la bascule et le haut de la fenêtre casse la continuité. */
+.bascule::after {
+  content: ""; position: absolute; left: 100%; bottom: 0;
+  width: var(--rayon); height: var(--rayon);
+  background: radial-gradient(circle at 100% 0, transparent var(--rayon), var(--cadre-fond) calc(var(--rayon) + .5px));
 }
 .bascule-bouton {
   padding: 10px 22px; border: none; border-radius: 6px;
@@ -459,7 +471,11 @@ body {
   :root { --cadre: 7px; }
   .nav { display: flex; flex-wrap: wrap; justify-content: space-between; }
   .nav-pilules { order: 3; width: 100%; }
+  /* Sur téléphone la bascule prend toute la largeur : la fenêtre perd alors
+     ses deux coins du haut, et il n'y a plus d'arrondi rentrant. */
   .bascule { align-self: stretch; }
+  .bascule::after { display: none; }
+  .bloc > .c { border-top-right-radius: 0; }
   .bascule-bouton { flex: 1; padding: 10px 12px; }
   .cadran { max-width: 230px; }
 }
