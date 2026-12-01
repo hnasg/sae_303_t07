@@ -79,20 +79,20 @@ body {
 }
 .logo {
   justify-self: start;
-  flex: none; padding: 9px 20px; border-radius: var(--rayon-petit);
+  flex: none; padding: 12px 24px; border-radius: var(--rayon-petit);
   background: var(--foret); color: var(--blanc);
   font-weight: 700; letter-spacing: .06em;
 }
 .nav-pilules {
   display: flex; align-items: center; gap: 5px; min-width: 0;
-  padding: 5px; border-radius: var(--rayon-petit);
+  padding: 6px; border-radius: var(--rayon-petit);
   background: var(--cadre-fond);
   overflow-x: auto; scrollbar-width: none;
 }
 .nav-pilules::-webkit-scrollbar { display: none; }
 .pilule {
-  flex: none; padding: 7px 17px; border-radius: 5px;
-  font-size: 14px; font-weight: 600; color: var(--encre);
+  flex: none; padding: 10px 22px; border-radius: 5px;
+  font-size: 16px; font-weight: 600; color: var(--encre);
   text-decoration: none; white-space: nowrap;
 }
 .pilule:hover { background: var(--blanc); }
@@ -350,7 +350,7 @@ body {
   flex: 1; gap: 10px; padding-top: 28px; /* la place de la bulle */
 }
 .plage-piste {
-  position: relative; height: clamp(32px, 5vh, 46px); border-radius: 8px;
+  position: relative; height: clamp(64px, 14vh, 140px); border-radius: 8px;
   background: var(--blanc); border: 1.5px solid var(--trait-fort);
 }
 /* Les hachures plutôt qu'un aplat : la zone correcte reste lisible sous le
@@ -365,7 +365,7 @@ body {
   border-radius: 3px; background: var(--encre);
 }
 /* Posée au-dessus du curseur, comme la bulle du dernier bâton des barres */
-.plage-bulle { bottom: calc(100% + 12px); display: block; }
+.plage-bulle { bottom: calc(100% + 12px); display: block; font-size: 14px; padding: 5px 11px; }
 .plage-echelle {
   display: flex; justify-content: space-between;
   font-size: 14px; color: var(--encre-doux); font-variant-numeric: tabular-nums;
