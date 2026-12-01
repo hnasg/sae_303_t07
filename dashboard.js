@@ -419,17 +419,41 @@ function ongletDonnees(zone) {
 
 // ===== Onglet Plantes =====
 
+// Une illustration par espèce, reconnue à son nom latin : la fiche garde son
+// dessin même si l'API change l'ordre des plants ou leur surnom.
+const ILLUSTRATIONS = [
+  [/cistus/i, 'illu-ciste.svg'],             // Ciste de Crète
+  [/euphorbia/i, 'illu-euphorbe.svg'],       // Euphorbe characias
+  [/lomelosia|scabiosa/i, 'illu-scabieuse.svg'], // Scabieuse de Crète
+];
+
+function illustrationDe(plant) {
+  const latin = [plant.species.scientific_name, plant.species.display_name].join(' ');
+  const trouvee = ILLUSTRATIONS.find(([motif]) => motif.test(latin));
+  return trouvee ? trouvee[1] : null;
+}
+
+// La fiche du dashboard : celle de commun.js, plus l'illustration, posée entre
+// le nom latin et la parcelle. Purement décorative : le texte dit déjà tout.
+function carteIllustree(plant) {
+  const carte = creerCarte(plant);
+  const src = illustrationDe(plant);
+  if (src) {
+    // Une image de fond plutôt qu'un <img> : elle n'impose pas sa hauteur à la
+    // fiche, elle remplit seulement la place qui reste.
+    const image = el('div', 'carte-illu');
+    image.style.backgroundImage = 'url(' + src + ')';
+    image.setAttribute('aria-hidden', 'true');
+    carte.insertBefore(image, carte.querySelector('.carte-lieu, .carte-code'));
+  }
+  return carte;
+}
+
+// Les fiches seules, posées directement sur la page : pas de fenêtre autour
 function ongletPlantes(zone) {
-  const { plants } = zone;
-  const { carte, corps } = fenetre(
-    'c--plants',
-    plants.length > 1 ? 'Nos plants' : 'Notre plant',
-    plants.length + (plants.length > 1 ? ' fiches' : ' fiche'),
-  );
-  const grille = el('div', 'grille');
-  grille.append(...plants.map(creerCarte));
-  corps.append(grille);
-  return [carte];
+  const grille = el('div', 'grille grille--plantes');
+  grille.append(...zone.plants.map(carteIllustree));
+  return [grille];
 }
 
 // ===== Les onglets =====
@@ -457,6 +481,14 @@ function montrerOnglet() {
   }
 }
 window.addEventListener('hashchange', montrerOnglet);
+
+// La fiche Permittivité remplit le premier écran : le CSS a besoin de savoir
+// où commence le contenu, sous le menu et le titre (variable --haut-entete).
+function mesurerEntete() {
+  const haut = contenu.getBoundingClientRect().top + window.scrollY;
+  document.documentElement.style.setProperty('--haut-entete', Math.round(haut) + 'px');
+}
+window.addEventListener('resize', mesurerEntete);
 
 // ===== Le chargement =====
 
@@ -510,6 +542,7 @@ async function afficherTableauDeBord() {
     });
     contenu.replaceChildren(...sections);
     montrerOnglet();
+    mesurerEntete();
   } catch (erreur) {
     console.error(erreur);
     // Un rafraîchissement raté ne doit pas effacer ce qui est déjà affiché :

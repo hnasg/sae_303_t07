@@ -1,0 +1,235 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 280" width="220" height="280" role="presentation">
+<!-- Scabieuse de Crète (Lomelosia cretica) : fleurs en pelote lavande,
+     longues tiges fines, un bouton encore fermé, feuillage étroit gris-vert.
+     Illustration en aplats, pensée pour le fond vert forêt des fiches. -->
+<circle cx="110" cy="150" r="96" fill="#ffffff" fill-opacity=".05"/>
+<ellipse cx="110" cy="266" rx="74" ry="9" fill="#132a1e"/>
+<path d="M0 0C7.0 -11.5 6.3 -32.2 0 -46.0C-6.3 -32.2 -7.0 -11.5 0 0Z" fill="#5f8a5b" transform="translate(110 266) rotate(-62)"/>
+<path d="M0 0C7.0 -11.0 6.3 -30.8 0 -44.0C-6.3 -30.8 -7.0 -11.0 0 0Z" fill="#5f8a5b" transform="translate(110 266) rotate(58)"/>
+<path d="M0 0C7.0 -14.5 6.3 -40.6 0 -58.0C-6.3 -40.6 -7.0 -14.5 0 0Z" fill="#7da279" transform="translate(110 266) rotate(-38)"/>
+<path d="M0 0C7.0 -15.0 6.3 -42.0 0 -60.0C-6.3 -42.0 -7.0 -15.0 0 0Z" fill="#7da279" transform="translate(110 266) rotate(34)"/>
+<path d="M0 0C7.0 -16.0 6.3 -44.8 0 -64.0C-6.3 -44.8 -7.0 -16.0 0 0Z" fill="#5f8a5b" transform="translate(110 266) rotate(-14)"/>
+<path d="M0 0C7.0 -15.5 6.3 -43.4 0 -62.0C-6.3 -43.4 -7.0 -15.5 0 0Z" fill="#7da279" transform="translate(110 266) rotate(12)"/>
+<g fill="none" stroke="#6fa95a" stroke-width="3" stroke-linecap="round">
+<path d="M106 264C100 210 72 160 80 100"/>
+<path d="M112 264C118 220 140 196 136 156"/>
+<path d="M104 264C96 230 46 214 38 168"/>
+</g>
+<g transform="translate(38 166)">
+<path d="M0 0C4.0 -4.0 3.6 -11.2 0 -16.0C-3.6 -11.2 -4.0 -4.0 0 0Z" fill="#4f8a43" transform="rotate(0)"/>
+<path d="M0 0C4.0 -4.0 3.6 -11.2 0 -16.0C-3.6 -11.2 -4.0 -4.0 0 0Z" fill="#4f8a43" transform="rotate(40)"/>
+<path d="M0 0C4.0 -4.0 3.6 -11.2 0 -16.0C-3.6 -11.2 -4.0 -4.0 0 0Z" fill="#4f8a43" transform="rotate(80)"/>
+<path d="M0 0C4.0 -4.0 3.6 -11.2 0 -16.0C-3.6 -11.2 -4.0 -4.0 0 0Z" fill="#4f8a43" transform="rotate(120)"/>
+<path d="M0 0C4.0 -4.0 3.6 -11.2 0 -16.0C-3.6 -11.2 -4.0 -4.0 0 0Z" fill="#4f8a43" transform="rotate(160)"/>
+<path d="M0 0C4.0 -4.0 3.6 -11.2 0 -16.0C-3.6 -11.2 -4.0 -4.0 0 0Z" fill="#4f8a43" transform="rotate(200)"/>
+<path d="M0 0C4.0 -4.0 3.6 -11.2 0 -16.0C-3.6 -11.2 -4.0 -4.0 0 0Z" fill="#4f8a43" transform="rotate(240)"/>
+<path d="M0 0C4.0 -4.0 3.6 -11.2 0 -16.0C-3.6 -11.2 -4.0 -4.0 0 0Z" fill="#4f8a43" transform="rotate(280)"/>
+<path d="M0 0C4.0 -4.0 3.6 -11.2 0 -16.0C-3.6 -11.2 -4.0 -4.0 0 0Z" fill="#4f8a43" transform="rotate(320)"/>
+<circle r="11" fill="#9cc96f"/><circle r="6" cx="-2" cy="-3" fill="#b5d98c"/></g>
+<g transform="translate(136 152)">
+<ellipse cx="0" cy="-26.4" rx="10.8" ry="16.0" fill="#8a72cc" transform="rotate(0.0)"/>
+<ellipse cx="0" cy="-26.4" rx="10.8" ry="16.0" fill="#9a82d8" transform="rotate(22.5)"/>
+<ellipse cx="0" cy="-26.4" rx="10.8" ry="16.0" fill="#8a72cc" transform="rotate(45.0)"/>
+<ellipse cx="0" cy="-26.4" rx="10.8" ry="16.0" fill="#9a82d8" transform="rotate(67.5)"/>
+<ellipse cx="0" cy="-26.4" rx="10.8" ry="16.0" fill="#8a72cc" transform="rotate(90.0)"/>
+<ellipse cx="0" cy="-26.4" rx="10.8" ry="16.0" fill="#9a82d8" transform="rotate(112.5)"/>
+<ellipse cx="0" cy="-26.4" rx="10.8" ry="16.0" fill="#8a72cc" transform="rotate(135.0)"/>
+<ellipse cx="0" cy="-26.4" rx="10.8" ry="16.0" fill="#9a82d8" transform="rotate(157.5)"/>
+<ellipse cx="0" cy="-26.4" rx="10.8" ry="16.0" fill="#8a72cc" transform="rotate(180.0)"/>
+<ellipse cx="0" cy="-26.4" rx="10.8" ry="16.0" fill="#9a82d8" transform="rotate(202.5)"/>
+<ellipse cx="0" cy="-26.4" rx="10.8" ry="16.0" fill="#8a72cc" transform="rotate(225.0)"/>
+<ellipse cx="0" cy="-26.4" rx="10.8" ry="16.0" fill="#9a82d8" transform="rotate(247.5)"/>
+<ellipse cx="0" cy="-26.4" rx="10.8" ry="16.0" fill="#8a72cc" transform="rotate(270.0)"/>
+<ellipse cx="0" cy="-26.4" rx="10.8" ry="16.0" fill="#9a82d8" transform="rotate(292.5)"/>
+<ellipse cx="0" cy="-26.4" rx="10.8" ry="16.0" fill="#8a72cc" transform="rotate(315.0)"/>
+<ellipse cx="0" cy="-26.4" rx="10.8" ry="16.0" fill="#9a82d8" transform="rotate(337.5)"/>
+<ellipse cx="0" cy="-17.6" rx="8.8" ry="12.0" fill="#ab97e6" transform="rotate(12.0)"/>
+<ellipse cx="0" cy="-17.6" rx="8.8" ry="12.0" fill="#b8a6ee" transform="rotate(37.7)"/>
+<ellipse cx="0" cy="-17.6" rx="8.8" ry="12.0" fill="#ab97e6" transform="rotate(63.4)"/>
+<ellipse cx="0" cy="-17.6" rx="8.8" ry="12.0" fill="#b8a6ee" transform="rotate(89.1)"/>
+<ellipse cx="0" cy="-17.6" rx="8.8" ry="12.0" fill="#ab97e6" transform="rotate(114.9)"/>
+<ellipse cx="0" cy="-17.6" rx="8.8" ry="12.0" fill="#b8a6ee" transform="rotate(140.6)"/>
+<ellipse cx="0" cy="-17.6" rx="8.8" ry="12.0" fill="#ab97e6" transform="rotate(166.3)"/>
+<ellipse cx="0" cy="-17.6" rx="8.8" ry="12.0" fill="#b8a6ee" transform="rotate(192.0)"/>
+<ellipse cx="0" cy="-17.6" rx="8.8" ry="12.0" fill="#ab97e6" transform="rotate(217.7)"/>
+<ellipse cx="0" cy="-17.6" rx="8.8" ry="12.0" fill="#b8a6ee" transform="rotate(243.4)"/>
+<ellipse cx="0" cy="-17.6" rx="8.8" ry="12.0" fill="#ab97e6" transform="rotate(269.1)"/>
+<ellipse cx="0" cy="-17.6" rx="8.8" ry="12.0" fill="#b8a6ee" transform="rotate(294.9)"/>
+<ellipse cx="0" cy="-17.6" rx="8.8" ry="12.0" fill="#ab97e6" transform="rotate(320.6)"/>
+<ellipse cx="0" cy="-17.6" rx="8.8" ry="12.0" fill="#b8a6ee" transform="rotate(346.3)"/>
+<circle r="16.8" fill="#d3c7f5"/>
+<circle cx="1.8" cy="0.0" r="2.0" fill="#efe9fd"/>
+<circle cx="-2.4" cy="2.2" r="2.0" fill="#efe9fd"/>
+<circle cx="0.4" cy="-4.1" r="2.0" fill="#efe9fd"/>
+<circle cx="3.0" cy="3.9" r="2.0" fill="#efe9fd"/>
+<circle cx="-5.4" cy="-1.0" r="2.0" fill="#efe9fd"/>
+<circle cx="5.2" cy="-3.3" r="2.0" fill="#efe9fd"/>
+<circle cx="-1.7" cy="6.4" r="2.0" fill="#efe9fd"/>
+<circle cx="-3.3" cy="-6.3" r="2.0" fill="#efe9fd"/>
+<circle cx="7.1" cy="2.6" r="2.0" fill="#efe9fd"/>
+<circle cx="-7.4" cy="3.1" r="2.0" fill="#efe9fd"/>
+<circle cx="3.6" cy="-7.7" r="2.0" fill="#efe9fd"/>
+<circle cx="2.6" cy="8.4" r="2.0" fill="#efe9fd"/>
+<circle cx="-8.0" cy="-4.6" r="2.0" fill="#efe9fd"/>
+<circle cx="9.4" cy="-2.1" r="2.0" fill="#efe9fd"/>
+<circle cx="-5.7" cy="8.1" r="2.0" fill="#efe9fd"/>
+<circle cx="-1.3" cy="-10.2" r="2.0" fill="#efe9fd"/>
+<circle cx="8.1" cy="6.8" r="2.0" fill="#efe9fd"/>
+<circle cx="-10.9" cy="0.5" r="2.0" fill="#efe9fd"/>
+<circle cx="7.9" cy="-7.9" r="2.0" fill="#efe9fd"/>
+<circle cx="-0.5" cy="11.5" r="2.0" fill="#efe9fd"/>
+<circle cx="-7.6" cy="-9.1" r="2.0" fill="#efe9fd"/>
+<circle cx="12.0" cy="1.6" r="2.0" fill="#efe9fd"/>
+<circle cx="-10.1" cy="7.1" r="2.0" fill="#efe9fd"/>
+<circle cx="2.8" cy="-12.3" r="2.0" fill="#efe9fd"/>
+<circle cx="6.4" cy="11.2" r="2.0" fill="#efe9fd"/>
+<circle cx="-12.5" cy="-4.0" r="2.0" fill="#efe9fd"/>
+<circle cx="12.2" cy="-5.6" r="2.0" fill="#efe9fd"/>
+<circle cx="-5.3" cy="12.6" r="2.0" fill="#efe9fd"/>
+<circle cx="-4.7" cy="-13.1" r="2.0" fill="#efe9fd"/>
+<circle cx="12.5" cy="6.6" r="2.0" fill="#efe9fd"/>
+<circle cx="-13.9" cy="3.7" r="2.0" fill="#efe9fd"/>
+<circle cx="7.9" cy="-12.3" r="2.0" fill="#efe9fd"/>
+<circle cx="2.5" cy="14.6" r="2.0" fill="#efe9fd"/>
+<circle cx="-11.9" cy="-9.2" r="2.0" fill="#efe9fd"/>
+<line x1="-30.1" y1="-10.9" x2="-38.3" y2="-14.0" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="-38.3" cy="-14.0" r="1.7" fill="#ffffff"/>
+<line x1="-28.2" y1="-15.1" x2="-35.9" y2="-19.3" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="-35.9" cy="-19.3" r="1.7" fill="#ffffff"/>
+<line x1="-25.7" y1="-19.0" x2="-32.8" y2="-24.3" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="-32.8" cy="-24.3" r="1.7" fill="#ffffff"/>
+<line x1="-22.7" y1="-22.5" x2="-29.0" y2="-28.7" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="-29.0" cy="-28.7" r="1.7" fill="#ffffff"/>
+<line x1="-19.3" y1="-25.5" x2="-24.6" y2="-32.6" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="-24.6" cy="-32.6" r="1.7" fill="#ffffff"/>
+<line x1="-15.4" y1="-28.0" x2="-19.7" y2="-35.7" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="-19.7" cy="-35.7" r="1.7" fill="#ffffff"/>
+<line x1="-11.3" y1="-30.0" x2="-14.3" y2="-38.2" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="-14.3" cy="-38.2" r="1.7" fill="#ffffff"/>
+<line x1="-6.8" y1="-31.3" x2="-8.7" y2="-39.9" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="-8.7" cy="-39.9" r="1.7" fill="#ffffff"/>
+<line x1="-2.3" y1="-31.9" x2="-2.9" y2="-40.7" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="-2.9" cy="-40.7" r="1.7" fill="#ffffff"/>
+<line x1="2.3" y1="-31.9" x2="2.9" y2="-40.7" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="2.9" cy="-40.7" r="1.7" fill="#ffffff"/>
+<line x1="6.8" y1="-31.3" x2="8.7" y2="-39.9" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="8.7" cy="-39.9" r="1.7" fill="#ffffff"/>
+<line x1="11.3" y1="-30.0" x2="14.3" y2="-38.2" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="14.3" cy="-38.2" r="1.7" fill="#ffffff"/>
+<line x1="15.4" y1="-28.0" x2="19.7" y2="-35.7" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="19.7" cy="-35.7" r="1.7" fill="#ffffff"/>
+<line x1="19.3" y1="-25.5" x2="24.6" y2="-32.6" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="24.6" cy="-32.6" r="1.7" fill="#ffffff"/>
+<line x1="22.7" y1="-22.5" x2="29.0" y2="-28.7" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="29.0" cy="-28.7" r="1.7" fill="#ffffff"/>
+<line x1="25.7" y1="-19.0" x2="32.8" y2="-24.3" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="32.8" cy="-24.3" r="1.7" fill="#ffffff"/>
+<line x1="28.2" y1="-15.1" x2="35.9" y2="-19.3" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="35.9" cy="-19.3" r="1.7" fill="#ffffff"/>
+<line x1="30.1" y1="-10.9" x2="38.3" y2="-14.0" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="38.3" cy="-14.0" r="1.7" fill="#ffffff"/>
+</g>
+<g transform="translate(80 96)">
+<ellipse cx="0" cy="-30.4" rx="12.4" ry="18.4" fill="#8a72cc" transform="rotate(0.0)"/>
+<ellipse cx="0" cy="-30.4" rx="12.4" ry="18.4" fill="#9a82d8" transform="rotate(22.5)"/>
+<ellipse cx="0" cy="-30.4" rx="12.4" ry="18.4" fill="#8a72cc" transform="rotate(45.0)"/>
+<ellipse cx="0" cy="-30.4" rx="12.4" ry="18.4" fill="#9a82d8" transform="rotate(67.5)"/>
+<ellipse cx="0" cy="-30.4" rx="12.4" ry="18.4" fill="#8a72cc" transform="rotate(90.0)"/>
+<ellipse cx="0" cy="-30.4" rx="12.4" ry="18.4" fill="#9a82d8" transform="rotate(112.5)"/>
+<ellipse cx="0" cy="-30.4" rx="12.4" ry="18.4" fill="#8a72cc" transform="rotate(135.0)"/>
+<ellipse cx="0" cy="-30.4" rx="12.4" ry="18.4" fill="#9a82d8" transform="rotate(157.5)"/>
+<ellipse cx="0" cy="-30.4" rx="12.4" ry="18.4" fill="#8a72cc" transform="rotate(180.0)"/>
+<ellipse cx="0" cy="-30.4" rx="12.4" ry="18.4" fill="#9a82d8" transform="rotate(202.5)"/>
+<ellipse cx="0" cy="-30.4" rx="12.4" ry="18.4" fill="#8a72cc" transform="rotate(225.0)"/>
+<ellipse cx="0" cy="-30.4" rx="12.4" ry="18.4" fill="#9a82d8" transform="rotate(247.5)"/>
+<ellipse cx="0" cy="-30.4" rx="12.4" ry="18.4" fill="#8a72cc" transform="rotate(270.0)"/>
+<ellipse cx="0" cy="-30.4" rx="12.4" ry="18.4" fill="#9a82d8" transform="rotate(292.5)"/>
+<ellipse cx="0" cy="-30.4" rx="12.4" ry="18.4" fill="#8a72cc" transform="rotate(315.0)"/>
+<ellipse cx="0" cy="-30.4" rx="12.4" ry="18.4" fill="#9a82d8" transform="rotate(337.5)"/>
+<ellipse cx="0" cy="-20.2" rx="10.1" ry="13.8" fill="#ab97e6" transform="rotate(12.0)"/>
+<ellipse cx="0" cy="-20.2" rx="10.1" ry="13.8" fill="#b8a6ee" transform="rotate(37.7)"/>
+<ellipse cx="0" cy="-20.2" rx="10.1" ry="13.8" fill="#ab97e6" transform="rotate(63.4)"/>
+<ellipse cx="0" cy="-20.2" rx="10.1" ry="13.8" fill="#b8a6ee" transform="rotate(89.1)"/>
+<ellipse cx="0" cy="-20.2" rx="10.1" ry="13.8" fill="#ab97e6" transform="rotate(114.9)"/>
+<ellipse cx="0" cy="-20.2" rx="10.1" ry="13.8" fill="#b8a6ee" transform="rotate(140.6)"/>
+<ellipse cx="0" cy="-20.2" rx="10.1" ry="13.8" fill="#ab97e6" transform="rotate(166.3)"/>
+<ellipse cx="0" cy="-20.2" rx="10.1" ry="13.8" fill="#b8a6ee" transform="rotate(192.0)"/>
+<ellipse cx="0" cy="-20.2" rx="10.1" ry="13.8" fill="#ab97e6" transform="rotate(217.7)"/>
+<ellipse cx="0" cy="-20.2" rx="10.1" ry="13.8" fill="#b8a6ee" transform="rotate(243.4)"/>
+<ellipse cx="0" cy="-20.2" rx="10.1" ry="13.8" fill="#ab97e6" transform="rotate(269.1)"/>
+<ellipse cx="0" cy="-20.2" rx="10.1" ry="13.8" fill="#b8a6ee" transform="rotate(294.9)"/>
+<ellipse cx="0" cy="-20.2" rx="10.1" ry="13.8" fill="#ab97e6" transform="rotate(320.6)"/>
+<ellipse cx="0" cy="-20.2" rx="10.1" ry="13.8" fill="#b8a6ee" transform="rotate(346.3)"/>
+<circle r="19.3" fill="#d3c7f5"/>
+<circle cx="2.1" cy="0.0" r="2.3" fill="#efe9fd"/>
+<circle cx="-2.7" cy="2.5" r="2.3" fill="#efe9fd"/>
+<circle cx="0.4" cy="-4.7" r="2.3" fill="#efe9fd"/>
+<circle cx="3.4" cy="4.5" r="2.3" fill="#efe9fd"/>
+<circle cx="-6.3" cy="-1.1" r="2.3" fill="#efe9fd"/>
+<circle cx="5.9" cy="-3.8" r="2.3" fill="#efe9fd"/>
+<circle cx="-2.0" cy="7.4" r="2.3" fill="#efe9fd"/>
+<circle cx="-3.8" cy="-7.3" r="2.3" fill="#efe9fd"/>
+<circle cx="8.2" cy="3.0" r="2.3" fill="#efe9fd"/>
+<circle cx="-8.5" cy="3.5" r="2.3" fill="#efe9fd"/>
+<circle cx="4.1" cy="-8.8" r="2.3" fill="#efe9fd"/>
+<circle cx="3.0" cy="9.7" r="2.3" fill="#efe9fd"/>
+<circle cx="-9.2" cy="-5.3" r="2.3" fill="#efe9fd"/>
+<circle cx="10.8" cy="-2.4" r="2.3" fill="#efe9fd"/>
+<circle cx="-6.6" cy="9.3" r="2.3" fill="#efe9fd"/>
+<circle cx="-1.5" cy="-11.7" r="2.3" fill="#efe9fd"/>
+<circle cx="9.3" cy="7.8" r="2.3" fill="#efe9fd"/>
+<circle cx="-12.5" cy="0.5" r="2.3" fill="#efe9fd"/>
+<circle cx="9.1" cy="-9.1" r="2.3" fill="#efe9fd"/>
+<circle cx="-0.6" cy="13.2" r="2.3" fill="#efe9fd"/>
+<circle cx="-8.7" cy="-10.4" r="2.3" fill="#efe9fd"/>
+<circle cx="13.8" cy="1.9" r="2.3" fill="#efe9fd"/>
+<circle cx="-11.7" cy="8.1" r="2.3" fill="#efe9fd"/>
+<circle cx="3.2" cy="-14.2" r="2.3" fill="#efe9fd"/>
+<circle cx="7.4" cy="12.9" r="2.3" fill="#efe9fd"/>
+<circle cx="-14.4" cy="-4.6" r="2.3" fill="#efe9fd"/>
+<circle cx="14.0" cy="-6.5" r="2.3" fill="#efe9fd"/>
+<circle cx="-6.1" cy="14.5" r="2.3" fill="#efe9fd"/>
+<circle cx="-5.4" cy="-15.1" r="2.3" fill="#efe9fd"/>
+<circle cx="14.4" cy="7.6" r="2.3" fill="#efe9fd"/>
+<circle cx="-16.0" cy="4.2" r="2.3" fill="#efe9fd"/>
+<circle cx="9.1" cy="-14.2" r="2.3" fill="#efe9fd"/>
+<circle cx="2.9" cy="16.8" r="2.3" fill="#efe9fd"/>
+<circle cx="-13.7" cy="-10.6" r="2.3" fill="#efe9fd"/>
+<line x1="-34.6" y1="-12.6" x2="-44.1" y2="-16.0" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="-44.1" cy="-16.0" r="1.7" fill="#ffffff"/>
+<line x1="-32.4" y1="-17.4" x2="-41.3" y2="-22.2" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="-41.3" cy="-22.2" r="1.7" fill="#ffffff"/>
+<line x1="-29.6" y1="-21.9" x2="-37.7" y2="-27.9" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="-37.7" cy="-27.9" r="1.7" fill="#ffffff"/>
+<line x1="-26.2" y1="-25.9" x2="-33.3" y2="-33.0" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="-33.3" cy="-33.0" r="1.7" fill="#ffffff"/>
+<line x1="-22.2" y1="-29.4" x2="-28.3" y2="-37.4" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="-28.3" cy="-37.4" r="1.7" fill="#ffffff"/>
+<line x1="-17.7" y1="-32.2" x2="-22.6" y2="-41.1" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="-22.6" cy="-41.1" r="1.7" fill="#ffffff"/>
+<line x1="-12.9" y1="-34.4" x2="-16.5" y2="-43.9" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="-16.5" cy="-43.9" r="1.7" fill="#ffffff"/>
+<line x1="-7.9" y1="-35.9" x2="-10.0" y2="-45.8" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="-10.0" cy="-45.8" r="1.7" fill="#ffffff"/>
+<line x1="-2.6" y1="-36.7" x2="-3.4" y2="-46.8" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="-3.4" cy="-46.8" r="1.7" fill="#ffffff"/>
+<line x1="2.6" y1="-36.7" x2="3.4" y2="-46.8" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="3.4" cy="-46.8" r="1.7" fill="#ffffff"/>
+<line x1="7.9" y1="-35.9" x2="10.0" y2="-45.8" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="10.0" cy="-45.8" r="1.7" fill="#ffffff"/>
+<line x1="12.9" y1="-34.4" x2="16.5" y2="-43.9" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="16.5" cy="-43.9" r="1.7" fill="#ffffff"/>
+<line x1="17.7" y1="-32.2" x2="22.6" y2="-41.1" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="22.6" cy="-41.1" r="1.7" fill="#ffffff"/>
+<line x1="22.2" y1="-29.4" x2="28.3" y2="-37.4" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="28.3" cy="-37.4" r="1.7" fill="#ffffff"/>
+<line x1="26.2" y1="-25.9" x2="33.3" y2="-33.0" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="33.3" cy="-33.0" r="1.7" fill="#ffffff"/>
+<line x1="29.6" y1="-21.9" x2="37.7" y2="-27.9" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="37.7" cy="-27.9" r="1.7" fill="#ffffff"/>
+<line x1="32.4" y1="-17.4" x2="41.3" y2="-22.2" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="41.3" cy="-22.2" r="1.7" fill="#ffffff"/>
+<line x1="34.6" y1="-12.6" x2="44.1" y2="-16.0" stroke="#ece6fb" stroke-width="1.1"/>
+<circle cx="44.1" cy="-16.0" r="1.7" fill="#ffffff"/>
+</g>
+</svg>

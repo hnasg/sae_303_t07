@@ -55,7 +55,10 @@
 
 body {
   margin: 0;
-  padding: clamp(10px, 2.5vw, 34px);
+  padding: clamp(8px, 2vh, 22px) clamp(10px, 2.5vw, 34px);
+  /* La page fait au moins la hauteur de l'écran : le contenu s'étire pour la remplir */
+  min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column;
   background: var(--papier);
   color: var(--encre);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -63,7 +66,7 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
-.cadre { position: relative; max-width: 1240px; margin: 0 auto; }
+.cadre { position: relative; max-width: 1240px; margin: 0 auto; width: 100%; flex: 1; display: flex; flex-direction: column; }
 
 /* ============================================================
    Navigation
@@ -72,7 +75,7 @@ body {
 .nav {
   /* Le logo à gauche, les onglets au centre de la page, comme sur la maquette */
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
-  margin-bottom: clamp(16px, 2.6vw, 26px);
+  margin-bottom: clamp(8px, 1.6vh, 16px);
 }
 .logo {
   justify-self: start;
@@ -100,26 +103,26 @@ body {
    En-tête
    ============================================================ */
 
-.accueil { margin-bottom: clamp(14px, 2.2vw, 22px); }
+.accueil { margin-bottom: clamp(8px, 1.4vh, 14px); }
 .accueil-sur {
   margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .16em;
   text-transform: uppercase; color: var(--fort-ok);
 }
 .accueil h1 {
-  margin: 6px 0 0;
-  font-size: clamp(30px, 6vw, 58px); font-weight: 300; line-height: 1.05;
+  margin: 2px 0 0;
+  font-size: clamp(28px, min(4.5vw, 6.5vh), 48px); font-weight: 300; line-height: 1.05;
   letter-spacing: -.035em; color: var(--encre);
 }
 
 .pastille {
   display: inline-block; padding: 7px 15px; border-radius: 6px;
-  font-size: 13px; font-weight: 700; white-space: nowrap;
+  font-size: 15px; font-weight: 700; white-space: nowrap;
 }
 .pastille--clair { background: var(--cadre-fond); color: var(--encre); }
 
 .tendance {
   margin: 0; padding: 7px 14px; border-radius: 6px;
-  font-size: 13px; font-weight: 700; white-space: nowrap;
+  font-size: 15px; font-weight: 700; white-space: nowrap;
   background: var(--cadre-fond); color: var(--encre);
 }
 
@@ -128,10 +131,16 @@ body {
    La mosaïque de fenêtres
    ============================================================ */
 
+/* Le contenu remplit toute la hauteur restante de l'écran, sans la dépasser */
+.grille-cartes { flex: 1; display: flex; flex-direction: column; }
+.onglet { flex: 1; display: flex; flex-direction: column; }
+.onglet > .bloc, .onglet > .c, .onglet > .donnees, .onglet > .grille { flex: 1; }
+.bloc > .c { flex: 1; }
+
 /* Les trois onglets de la page : un seul visible à la fois */
 .onglet[hidden] { display: none; }
 /* Les fiches des plants commencent sous les pots du décor, comme sur la maquette */
-.onglet--plantes { margin-top: 60px; }
+.onglet--plantes { margin-top: 0; }
 
 /* La bascule fait corps avec sa fenêtre, comme un onglet de classeur : même
    vert pâle, aucun espace entre les deux, et le coin haut gauche de la fenêtre
@@ -152,7 +161,7 @@ body {
   background: radial-gradient(circle at 100% 0, transparent var(--rayon), var(--cadre-fond) calc(var(--rayon) + .5px));
 }
 .bascule-bouton {
-  padding: 10px 22px; border: none; border-radius: 6px;
+  padding: 8px 18px; border: none; border-radius: 6px;
   background: none; color: var(--encre);
   font: inherit; font-size: clamp(15px, 1.6vw, 18px); font-weight: 600;
   white-space: nowrap; cursor: pointer;
@@ -161,20 +170,27 @@ body {
 .bascule-bouton[aria-pressed="true"] { background: var(--foret); color: var(--blanc); }
 .bascule-bouton:focus-visible { outline: 2.5px solid var(--encre); outline-offset: 2px; }
 
-/* Onglet Données : la permittivité puis les détails à gauche,
-   les conductivités à droite */
+/* Onglet Données : la permittivité occupe tout le premier écran, sur toute la
+   largeur ; la conductivité et les détails viennent côte à côte en dessous. */
 .donnees {
-  display: grid; gap: clamp(9px, 1.2vw, 14px); align-items: start;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  display: grid; gap: clamp(9px, 1.2vw, 14px); align-items: stretch;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-areas:
-    "permittivite conductivite"
-    "details      conductivite";
+    "permittivite permittivite"
+    "conductivite details";
 }
-.c--permittivite { grid-area: permittivite; }
+/* --haut-entete est mesurée par dashboard.js : là où commence le contenu,
+   sous le menu et le titre. La fiche s'arrête pile en bas de l'écran. */
+.c--permittivite {
+  grid-area: permittivite;
+  min-height: calc(100vh - var(--haut-entete, 140px) - clamp(8px, 2vh, 22px));
+  min-height: calc(100dvh - var(--haut-entete, 140px) - clamp(8px, 2vh, 22px));
+}
 /* La colonne de droite commence plus bas, comme sur la maquette : la plante
    en pot du décor occupe le haut, et la bascule viendrait se poser dessus. */
-.donnees-cond { grid-area: conductivite; margin-top: 60px; }
-.c--details { grid-area: details; }
+.donnees-cond { grid-area: conductivite; margin-top: 0; }
+/* Les détails gardent leur hauteur naturelle : pas de blanc sous l'accordéon */
+.c--details { grid-area: details; align-self: start; }
 
 /* --- la fenêtre : un cadre vert pâle, une barre de titre, un contenu blanc --- */
 .c {
@@ -196,7 +212,7 @@ body {
   overflow: hidden; text-overflow: ellipsis;
 }
 .c-note {
-  font-size: 11.5px; color: var(--encre-doux);
+  font-size: 14.5px; color: var(--encre-doux);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
@@ -208,7 +224,7 @@ body {
 }
 /* Le texte secondaire reste à 7,3:1 : la hiérarchie se fait à la taille et à
    la graisse, jamais en baissant le contraste jusqu'à l'illisible. */
-.c-contenu .discret { font-size: 11.5px; color: var(--encre-doux); }
+.c-contenu .discret { font-size: 14.5px; color: var(--encre-doux); }
 
 .message {
   margin: 0; padding: var(--cadre); border-radius: var(--rayon);
@@ -229,28 +245,28 @@ body {
 .zone-resume { display: flex; flex-direction: column; min-width: 0; }
 
 .verdict-valeur {
-  margin: 0; font-size: clamp(38px, 4.6vw, 58px); font-weight: 300; line-height: 1;
+  margin: 0; font-size: clamp(34px, min(4.6vw, 7vh), 58px); font-weight: 300; line-height: 1;
   letter-spacing: -.05em; font-variant-numeric: tabular-nums; color: var(--encre);
 }
-.verdict-mesure { margin: 6px 0 0; font-size: 12px; color: var(--encre-doux); }
+.verdict-mesure { margin: 6px 0 0; font-size: 16px; color: var(--encre-doux); }
 /* Le verdict est posé sur un aplat de la couleur de l'état, comme les blocs
    de couleur francs du dessin. L'aplat est assez foncé pour que le texte
    passe en blanc : 5,3:1 au minimum, quel que soit l'état. */
 .verdict-titre {
   display: inline-flex; align-items: center; align-self: flex-start;
-  margin: 20px 0 0; padding: 9px 13px; border-radius: 6px;
+  margin: clamp(10px, 2vh, 20px) 0 0; padding: 9px 13px; border-radius: 6px;
   font-size: 18px; font-weight: 700;
   background: var(--etat); color: var(--blanc);
 }
-.verdict-phrase { margin: 8px 0 0; font-size: 13px; color: var(--encre); }
+.verdict-phrase { margin: 8px 0 0; font-size: 17px; color: var(--encre); }
 /* Poussée en bas de la colonne : la date d'un relevé se lit en dernier */
 .verdict-quand {
   display: block; margin-top: auto; padding-top: 16px;
-  font-size: 11.5px; color: var(--encre-doux);
+  font-size: 14.5px; color: var(--encre-doux);
 }
 
 /* --- une mesure, trois lectures --- */
-.vue { display: flex; flex-direction: column; min-width: 0; min-height: 250px; }
+.vue { display: flex; flex-direction: column; min-width: 0; min-height: clamp(170px, 30vh, 250px); }
 .vue-tete {
   display: flex; align-items: center; justify-content: space-between;
   gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
@@ -262,7 +278,7 @@ body {
 .vue-bouton {
   padding: 9px 15px; border: none; border-radius: 5px;
   background: none; color: var(--encre-doux);
-  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
 }
 .vue-bouton:hover { color: var(--encre); }
 /* La vue affichée : un aplat plein, pour qu'elle se distingue des deux autres
@@ -274,8 +290,8 @@ body {
 
 /* ---------- Fenêtre des barres ---------- */
 
-.barres { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 140px; }
-.barres-piste { position: relative; flex: 1; min-height: 110px; }
+.barres { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 100px; }
+.barres-piste { position: relative; flex: 1; min-height: 70px; }
 /* La plage correcte, dessinée derrière les barres */
 .barres-bande {
   position: absolute; left: 0; right: 0; border-radius: 4px;
@@ -316,13 +332,13 @@ body {
 .barre:last-child .barre-bulle { left: auto; right: 0; transform: none; }
 .barres-axe {
   display: flex; gap: clamp(2px, .6vw, 6px);
-  font-size: 10px; color: var(--encre-doux);
+  font-size: 13.5px; color: var(--encre-doux);
 }
 .barres-axe span { flex: 1; text-align: center; white-space: nowrap; }
 /* La mesure choisie, en toutes lettres sous le graphique */
 .barres-detail {
   margin: 10px 0 0; text-align: center;
-  font-size: 12.5px; font-weight: 600; color: var(--encre);
+  font-size: 17px; font-weight: 600; color: var(--encre);
 }
 
 /* ---------- La réglette de la plage ---------- */
@@ -334,7 +350,7 @@ body {
   flex: 1; gap: 10px; padding-top: 28px; /* la place de la bulle */
 }
 .plage-piste {
-  position: relative; height: 46px; border-radius: 8px;
+  position: relative; height: clamp(32px, 5vh, 46px); border-radius: 8px;
   background: var(--blanc); border: 1.5px solid var(--trait-fort);
 }
 /* Les hachures plutôt qu'un aplat : la zone correcte reste lisible sous le
@@ -352,7 +368,7 @@ body {
 .plage-bulle { bottom: calc(100% + 12px); display: block; }
 .plage-echelle {
   display: flex; justify-content: space-between;
-  font-size: 10.5px; color: var(--encre-doux); font-variant-numeric: tabular-nums;
+  font-size: 14px; color: var(--encre-doux); font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Fenêtre de l'anneau ---------- */
@@ -373,37 +389,89 @@ body {
   font-size: clamp(25px, 3.1vw, 34px); font-weight: 300; line-height: 1;
   letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--encre);
 }
-.cadran-centre span { margin-top: 5px; font-size: 11px; color: var(--encre-doux); }
+.cadran-centre span { margin-top: 5px; font-size: 14px; color: var(--encre-doux); }
 
 
 /* ---------- La permittivité ---------- */
 
+/* Sur toute la largeur : le verdict à gauche, la réglette en grand à droite,
+   les trois infos en tuiles sous la réglette, la date en pied de fiche. */
+.c--permittivite .c-contenu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-rows: 1fr auto auto;
+  grid-template-areas:
+    "haut  plage"
+    "haut  infos"
+    "pied  pied";
+  gap: clamp(14px, 2.5vh, 28px) clamp(20px, 3vw, 48px);
+  padding: clamp(16px, 3vh, 32px) clamp(16px, 2.5vw, 36px);
+}
 .perm-haut {
-  display: flex; align-items: flex-start; justify-content: space-between;
-  gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+  grid-area: haut;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  gap: 14px; min-width: 0;
 }
-.c--permittivite .plage { padding-top: 34px; }
+.c--permittivite .verdict-valeur { font-size: clamp(48px, 10vh, 104px); }
+.c--permittivite .verdict-mesure { font-size: clamp(16px, 2.3vh, 18px); }
+.c--permittivite .verdict-titre { font-size: clamp(18px, 2.6vh, 24px); }
+.c--permittivite .verdict-phrase { font-size: clamp(17px, 2.4vh, 20px); }
+.c--permittivite .plage { grid-area: plage; padding-top: 34px; }
+.c--permittivite .plage-piste { height: clamp(46px, 10vh, 96px); }
+.c--permittivite .plage-echelle { font-size: 15.5px; }
+/* Chaque couple dt/dd forme une tuile : le dt en haut, le dd en bas */
 .perm-infos {
-  display: grid; grid-template-columns: auto 1fr; gap: 6px 16px;
-  margin: 18px 0 0; padding-top: 14px; border-top: 1.5px solid var(--trait);
-  font-size: 12.5px;
+  grid-area: infos;
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto; gap: 0 10px; margin: 0;
 }
-.perm-infos dt { color: var(--encre-doux); }
-.perm-infos dd { margin: 0; font-weight: 600; color: var(--encre); }
+.perm-infos dt {
+  padding: 12px 14px 3px; border-radius: 8px 8px 0 0;
+  background: var(--papier); color: var(--encre-doux); font-size: 15px;
+}
+.perm-infos dd {
+  margin: 0; padding: 0 14px 12px; border-radius: 0 0 8px 8px;
+  background: var(--papier); font-weight: 600; color: var(--encre);
+  font-size: clamp(17px, 2.5vh, 20px);
+}
 .perm-pied {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; flex-wrap: wrap; margin-top: 14px;
+  grid-area: pied;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding-top: clamp(10px, 1.8vh, 16px); border-top: 1.5px solid var(--trait);
 }
 .perm-pied .verdict-quand { margin: 0; padding: 0; }
 
 /* ---------- Les conductivités ---------- */
 
-.c--conductivite .cadran { max-width: 250px; margin: 6px auto 4px; }
-/* Le chiffre doit tenir à l’intérieur des graduations, unité comprise */
-.c--conductivite .cadran-centre strong { font-size: clamp(19px, 2vw, 24px); }
-.c--conductivite .zone-resume { align-items: flex-start; }
-.c--conductivite .verdict-titre { margin-top: 16px; }
-.cond-pied { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+/* Les textes à gauche, l'anneau en grand à droite, centré en hauteur */
+.c--conductivite .c-contenu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-rows: 1fr auto auto auto 1fr;
+  grid-template-areas:
+    ".      cadran"
+    "resume cadran"
+    "pied   cadran"
+    "quand  cadran"
+    ".      cadran";
+  column-gap: clamp(16px, 2.5vw, 36px);
+  padding: clamp(16px, 2.5vh, 28px) clamp(16px, 2vw, 28px);
+}
+/* L'anneau sert de conteneur : le texte du centre grandit avec lui (unités cqi)
+   et reste à l'intérieur des graduations, qui commencent à 62 % du diamètre. */
+.c--conductivite .cadran {
+  grid-area: cadran; align-self: center;
+  width: 100%; max-width: 320px; margin: 0 auto;
+  container-type: inline-size;
+}
+.c--conductivite .cadran-centre { padding: 0 22%; }
+.c--conductivite .cadran-centre strong { font-size: clamp(18px, 9cqi, 32px); }
+.c--conductivite .cadran-centre span { font-size: clamp(9px, 4.2cqi, 13px); line-height: 1.3; text-wrap: balance; }
+.c--conductivite .zone-resume { grid-area: resume; align-items: flex-start; }
+.c--conductivite .verdict-titre { margin-top: 0; }
+.c--conductivite .cond-pied { grid-area: pied; margin-top: 14px; }
+.c--conductivite .verdict-quand { grid-area: quand; margin: 0; padding-top: 14px; }
+.cond-pied { display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* ---------- Fenêtre des détails (accordéon) ---------- */
 
@@ -413,14 +481,14 @@ body {
 .pli summary {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 12px 0; cursor: pointer; list-style: none;
-  font-size: 13.5px; font-weight: 700; color: var(--encre);
+  font-size: 16.5px; font-weight: 700; color: var(--encre);
 }
 .pli summary::-webkit-details-marker { display: none; }
 .pli-chevron { color: var(--encre-doux); font-size: 15px; line-height: 1; }
 .pli[open] .pli-chevron { transform: rotate(180deg); }
 .pli-liste {
   display: grid; grid-template-columns: auto 1fr; gap: 5px 14px;
-  margin: 0 0 12px; font-size: 12.5px;
+  margin: 0 0 12px; font-size: 16px;
 }
 .pli-liste dt { color: var(--encre-doux); }
 .pli-liste dd { margin: 0; text-align: right; font-weight: 600; color: var(--encre); overflow-wrap: anywhere; }
@@ -447,6 +515,24 @@ body {
   color: var(--feuille-claire);
 }
 
+/* Onglet Plantes : les fiches remplissent la hauteur, le texte grandit avec,
+   et la parcelle se range en bas de la fiche */
+.onglet--plantes .carte { display: flex; flex-direction: column; padding: clamp(13px, 3vh, 28px) clamp(15px, 2vw, 26px); }
+.onglet--plantes .carte-nom { font-size: clamp(16px, 3.6vh, 32px); }
+.onglet--plantes .carte-espece { font-size: clamp(12.5px, 2.2vh, 18px); }
+.onglet--plantes .carte-latin { font-size: clamp(12px, 2vh, 16px); }
+.onglet--plantes .carte-lieu { margin-top: auto; padding-top: 12px; font-size: clamp(12px, 2.2vh, 17px); }
+.onglet--plantes .carte-code { font-size: clamp(10px, 1.6vh, 13px); }
+/* L'illustration prend toute la place libre entre le nom latin et la parcelle,
+   sans jamais se déformer : elle se pose en bas, centrée. */
+.grille--plantes { gap: clamp(10px, 1.2vw, 16px); }
+/* min-height à 0 : le dessin rétrécit autant qu'il faut pour que la page
+   tienne dans l'écran, sans jamais faire apparaître de défilement. */
+.carte-illu {
+  flex: 1; min-height: 0; margin-top: 12px;
+  background: center bottom / contain no-repeat;
+}
+
 /* ============================================================
    Écrans plus étroits
    ============================================================ */
@@ -465,6 +551,11 @@ body {
 @media (max-width: 860px) {
   .zone-haut { grid-template-columns: minmax(0, 1fr); }
   .verdict-quand { margin-top: 14px; }
+  /* La permittivité repasse sur une colonne : verdict, réglette, infos, date */
+  .c--permittivite .c-contenu {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto;
+    grid-template-areas: "haut" "plage" "infos" "pied";
+  }
 }
 
 @media (max-width: 700px) {
@@ -478,6 +569,17 @@ body {
   .bloc > .c { border-top-right-radius: 0; }
   .bascule-bouton { flex: 1; padding: 10px 12px; }
   .cadran { max-width: 230px; }
+  /* Les tuiles d'infos s'empilent au lieu de se serrer sur une ligne */
+  .perm-infos { grid-auto-flow: row; grid-template-rows: none; }
+  .perm-infos dt:not(:first-child) { margin-top: 8px; }
+  /* La conductivité s'empile : l'anneau d'abord, les textes dessous */
+  .c--conductivite .c-contenu {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto;
+    grid-template-areas: "cadran" "resume" "pied" "quand";
+  }
+  .c--conductivite .cadran { max-width: 280px; margin-bottom: 16px; }
+  /* Sur téléphone les fiches s'empilent et la page défile : le dessin garde une taille lisible */
+  .carte-illu { min-height: 150px; }
 }
 
 /* ============================================================
@@ -612,9 +714,9 @@ body {
 /* Posées par la droite, et dimensionnées en largeur seulement : chaque SVG
    garde ses propres proportions. */
 .deco-plante { position: absolute; height: auto; }
-.deco-plante--perles { top: -24px; right: 46px; width: 88px; }
-.deco-plante--suspendue { top: -24px; right: 180px; width: 109px; }
-.deco-plante--feuilles { top: 66px; right: 320px; width: 82px; }
+.deco-plante--perles { top: -16px; right: 40px; width: clamp(56px, 6.5vh, 80px); }
+.deco-plante--suspendue { top: -16px; right: 150px; width: clamp(68px, 8vh, 96px); }
+.deco-plante--feuilles { top: 40px; right: 270px; width: clamp(52px, 6vh, 72px); }
 
 @media (max-width: 860px) {
   .deco { display: none; }
