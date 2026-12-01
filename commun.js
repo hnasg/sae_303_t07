@@ -42,10 +42,10 @@ function lirePlants(plants) {
   return Promise.all(plants.map((plant) => lireApi('/plants/' + plant.code)));
 }
 
-// L'humidité des dernières 24 h, un point par heure : 25 barres.
+// Une mesure sur les dernières 24 h, un point par heure : 25 barres.
 // L'API n'accepte que 15m, 1h, 6h ou 1d comme intervalle, pas une valeur libre.
-function lireHistorique(deviceId) {
-  return lireApi('/devices/' + deviceId + '/measurements?metric=soil_moisture&from=-24h&interval=1h');
+function lireHistorique(deviceId, metrique = 'soil_moisture') {
+  return lireApi('/devices/' + deviceId + '/measurements?metric=' + metrique + '&from=-24h&interval=1h');
 }
 
 // La fiche botanique d'une espèce : port, hauteur et largeur adultes, couleur des
@@ -119,6 +119,24 @@ function hautEchelle(sol, valeurs) {
   return Math.max(maxCorrect, maxMesure, 1) * 1.15;
 }
 
+// L'échelle complète d'une mesure, bas compris. Le bas reste à zéro, sauf si
+// une valeur passe en dessous : une température peut être négative en hiver.
+function echelleDe(repere, valeurs) {
+  const bas = Math.min(0, repere ? repere.min : 0, ...valeurs);
+  return { bas, haut: hautEchelle(repere, valeurs) };
+}
+// La place d'une valeur sur l'échelle, de 0 à 100 %
+function partDe(valeur, echelle) {
+  const part = ((valeur - echelle.bas) / (echelle.haut - echelle.bas)) * 100;
+  return Math.min(100, Math.max(0, part));
+}
+
+// « 13,4 % », « 0,08 mS/cm », « 7,4 » : la permittivité n'a pas d'unité
+function nombre(v, unite) {
+  const texte = v.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+  return unite ? texte + ' ' + unite : texte;
+}
+
 // ===== La jauge linéaire =====
 // Une barre avec la plage correcte hachurée et un curseur sur la valeur du moment.
 // Utilisée par le panneau du mode AR, où la place est comptée.
@@ -156,15 +174,17 @@ function creerJauge(sol) {
 
 // ===== La jauge annulaire =====
 // Un anneau gradué tracé en SVG : aucune librairie, et il reste net à toutes les tailles.
-function creerAnneau(sol) {
+// repere : la plage de référence { min, max } ; m : la mesure { v, unit } ;
+// nom : ce qui est mesuré, pour les lecteurs d'écran.
+function creerAnneau(repere, m, nom) {
   const NS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'anneau');
   svg.setAttribute('viewBox', '0 0 220 220');
 
-  const valeur = sol && sol.moisture !== null && sol.moisture !== undefined ? sol.moisture : null;
-  const haut = hautEchelle(sol, valeur === null ? [] : [valeur]);
-  const part = valeur === null ? 0 : Math.min(1, Math.max(0, valeur / haut));
+  const valeur = m && m.v !== null ? m.v : null;
+  const echelle = echelleDe(repere, valeur === null ? [] : [valeur]);
+  const part = valeur === null ? 0 : partDe(valeur, echelle) / 100;
 
   // Les graduations : 48 petits traits, comme les minutes d'un cadran
   const graduations = document.createElementNS(NS, 'g');
@@ -197,8 +217,9 @@ function creerAnneau(sol) {
   svg.append(graduations, piste, arc);
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', valeur === null
-    ? 'Humidité inconnue'
-    : 'Humidité ' + valeur + ' ' + sol.unit + ' sur une échelle de 0 à ' + Math.round(haut));
+    ? nom + ' inconnue'
+    : nom + ' ' + nombre(valeur, m.unit) + ' sur une échelle de ' +
+      nombre(echelle.bas, m.unit) + ' à ' + nombre(Math.round(echelle.haut * 10) / 10, m.unit));
   return svg;
 }
 
@@ -214,30 +235,30 @@ function creerAnneau(sol) {
 const QUAND_LONG = new Intl.DateTimeFormat('fr-FR', {
   weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
 });
-function detailMesure(point, unite, sol) {
+function detailMesure(point, unite, repere) {
   let texte = QUAND_LONG.format(new Date(point.t)) +
-    ' · ' + point.v.toLocaleString('fr-FR') + ' ' + unite;
-  if (sol) {
-    if (point.v < sol.min) texte += ' · sous la plage correcte';
-    else if (point.v > sol.max) texte += ' · au-dessus de la plage correcte';
+    ' · ' + nombre(point.v, unite);
+  if (repere) {
+    if (point.v < repere.min) texte += ' · sous la plage correcte';
+    else if (point.v > repere.max) texte += ' · au-dessus de la plage correcte';
     else texte += ' · dans la plage correcte';
   }
   return texte;
 }
 
-function creerBarres(historique, sol) {
+function creerBarres(historique, repere) {
   const points = ((historique && historique.points) || []).filter((p) => p.v !== null);
   if (!points.length) return null;
 
-  const haut = hautEchelle(sol, points.map((p) => p.v));
-  const unite = (historique && historique.unit) || '%';
+  const echelle = echelleDe(repere, points.map((p) => p.v));
+  const unite = historique.unit || '';
   const bloc = el('div', 'barres');
 
   const piste = el('div', 'barres-piste');
-  if (sol) {
+  if (repere) {
     const bande = el('div', 'barres-bande');
-    bande.style.bottom = (sol.min / haut) * 100 + '%';
-    bande.style.height = ((sol.max - sol.min) / haut) * 100 + '%';
+    bande.style.bottom = partDe(repere.min, echelle) + '%';
+    bande.style.height = partDe(repere.max, echelle) - partDe(repere.min, echelle) + '%';
     piste.append(bande);
   }
 
@@ -261,20 +282,20 @@ function creerBarres(historique, sol) {
       // tabulation rendraient le reste de la page inatteignable.
       colonne.tabIndex = i === j ? 0 : -1;
     });
-    detail.textContent = detailMesure(points[i], unite, sol);
+    detail.textContent = detailMesure(points[i], unite, repere);
   };
 
   points.forEach((p, i) => {
     const colonne = el('button', 'barre');
     colonne.type = 'button';
     colonne.setAttribute('aria-label',
-      heureCourte(p.t) + ' : ' + p.v.toLocaleString('fr-FR') + ' ' + unite);
+      heureCourte(p.t) + ' : ' + nombre(p.v, unite));
 
-    const hauteur = Math.max(3, (p.v / haut) * 100);
+    const hauteur = Math.max(3, partDe(p.v, echelle));
     const trait = el('span', 'barre-trait');
     trait.style.height = hauteur + '%';
 
-    const bulle = el('span', 'barre-bulle', p.v.toLocaleString('fr-FR') + ' ' + unite);
+    const bulle = el('span', 'barre-bulle', nombre(p.v, unite));
     // Juste au-dessus du sommet de la barre, pas du haut du graphique :
     // sinon la bulle vient se poser sur le titre de la carte.
     bulle.style.bottom = 'calc(' + hauteur + '% + 8px)';
@@ -312,40 +333,43 @@ function creerBarres(historique, sol) {
 // la mesure du moment au curseur. On ne lit pas un chiffre, on lit une place —
 // « au milieu du bon », « tout près du seuil bas ». C'est la seule des trois
 // vues qui répond d'un coup d'œil à « est-ce qu'on est loin du problème ? ».
-function creerPlage(sol, humidite) {
-  if (!sol) return null;
+// repere : la plage correcte { min, max } ; m : la mesure { v, unit } ;
+// nom : ce qui est mesuré, pour les lecteurs d'écran.
+function creerPlage(repere, m, nom) {
+  if (!repere || !m || m.v === null) return null;
 
-  const haut = hautEchelle(sol, [sol.moisture]);
-  const part = Math.min(100, Math.max(0, (sol.moisture / haut) * 100));
+  const echelle = echelleDe(repere, [m.v]);
+  const part = partDe(m.v, echelle);
+  const arrondi = (v) => Math.round(v * 10) / 10;
 
   const bloc = el('div', 'plage');
   const piste = el('div', 'plage-piste');
 
   const bonne = el('div', 'plage-bonne');
-  bonne.style.left = (sol.min / haut) * 100 + '%';
-  bonne.style.width = ((sol.max - sol.min) / haut) * 100 + '%';
+  bonne.style.left = partDe(repere.min, echelle) + '%';
+  bonne.style.width = partDe(repere.max, echelle) - partDe(repere.min, echelle) + '%';
 
   const curseur = el('div', 'plage-curseur');
   curseur.style.left = part + '%';
 
-  const bulle = el('span', 'barre-bulle plage-bulle', formater(humidite));
-  // Centrée sur le curseur, mais jamais à cheval sur le bord : à zéro d'humidité
+  const bulle = el('span', 'barre-bulle plage-bulle', formater(m));
+  // Centrée sur le curseur, mais jamais à cheval sur le bord : à zéro
   // le curseur est tout à gauche, et la bulle déborderait de la carte.
   bulle.style.left = 'clamp(34px, ' + part + '%, calc(100% - 34px))';
 
   piste.append(bonne, curseur, bulle);
   piste.setAttribute('role', 'img');
-  piste.setAttribute('aria-label', 'Humidité ' + sol.moisture + ' ' + sol.unit +
-    ' sur une échelle de 0 à ' + Math.round(haut) + ' ' + sol.unit +
-    ', plage correcte de ' + sol.min + ' à ' + sol.max + ' ' + sol.unit);
+  piste.setAttribute('aria-label', nom + ' ' + nombre(m.v, m.unit) +
+    ' sur une échelle de ' + nombre(arrondi(echelle.bas), m.unit) + ' à ' + nombre(arrondi(echelle.haut), m.unit) +
+    ', plage correcte de ' + nombre(repere.min, m.unit) + ' à ' + nombre(repere.max, m.unit));
 
-  const echelle = el('div', 'plage-echelle');
-  echelle.append(
-    el('span', null, '0 ' + sol.unit),
-    el('span', null, Math.round(haut) + ' ' + sol.unit),
+  const graduation = el('div', 'plage-echelle');
+  graduation.append(
+    el('span', null, nombre(arrondi(echelle.bas), m.unit)),
+    el('span', null, nombre(Math.round(echelle.haut), m.unit)),
   );
 
-  bloc.append(piste, echelle);
+  bloc.append(piste, graduation);
   return bloc;
 }
 
@@ -362,13 +386,16 @@ function creerAxe(points) {
   return axe;
 }
 
-// La variation sur la période : « −0,1 point en 24 h »
-function creerTendance(historique) {
+// La variation sur la période : « ▼ −0,2 pt sur 24 h ». Un écart de
+// pourcentages se dit en points ; les autres mesures gardent leur unité.
+function creerTendance(historique, decimales = 1) {
   const points = ((historique && historique.points) || []).filter((p) => p.v !== null);
   if (points.length < 2) return null;
 
+  const facteur = 10 ** decimales;
   const ecart = points[points.length - 1].v - points[0].v;
-  const arrondi = Math.round(ecart * 10) / 10;
+  const arrondi = Math.round(ecart * facteur) / facteur;
+  const unite = historique.unit === '%' ? 'pt' : historique.unit;
   const ligne = el('p', 'tendance');
   if (arrondi === 0) {
     ligne.dataset.sens = 'stable';
@@ -376,8 +403,7 @@ function creerTendance(historique) {
     return ligne;
   }
   ligne.dataset.sens = arrondi > 0 ? 'hausse' : 'baisse';
-  ligne.textContent = (arrondi > 0 ? '▲ +' : '▼ −') +
-    Math.abs(arrondi).toLocaleString('fr-FR') + ' pt sur 24 h';
+  ligne.textContent = (arrondi > 0 ? '▲ +' : '▼ −') + nombre(Math.abs(arrondi), unite) + ' sur 24 h';
   return ligne;
 }
 

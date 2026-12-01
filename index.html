@@ -19,23 +19,22 @@
       <img class="deco-plante deco-plante--feuilles" src="plante-feuilles.svg" alt="">
     </div>
 
+    <!-- Les trois premiers onglets sont des vues de cette même page (le JS
+         montre celle que désigne l'adresse : #donnees, #plantes) ; le dernier
+         ouvre le mode AR, qui est une autre page. -->
     <nav class="nav" aria-label="Navigation principale">
       <span class="logo">T07</span>
       <div class="nav-pilules">
-        <span class="pilule pilule--active" aria-current="page">Tableau de bord</span>
-        <a class="pilule" href="ar.html">Mode AR</a>
+        <a class="pilule pilule--active" href="#tableau" data-onglet="tableau" aria-current="page">Dashboard</a>
+        <a class="pilule" href="#donnees" data-onglet="donnees">Données</a>
+        <a class="pilule" href="#plantes" data-onglet="plantes">Plantes</a>
+        <a class="pilule" href="ar.html">AR</a>
       </div>
-      <a class="rond rond--sombre" href="ar.html" aria-label="Ouvrir le mode réalité augmentée">
-        <span aria-hidden="true">◎</span>
-      </a>
     </nav>
 
     <header class="accueil">
       <p class="accueil-sur">Jardin de l’IUT</p>
       <h1 id="titre">Chargement…</h1>
-      <div class="accueil-bas">
-        <div class="compteurs" id="compteurs"></div>
-      </div>
     </header>
 
     <main class="grille-cartes" id="contenu">

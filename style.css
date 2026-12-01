@@ -70,10 +70,12 @@ body {
    ============================================================ */
 
 .nav {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  /* Le logo à gauche, les onglets au centre de la page, comme sur la maquette */
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
   margin-bottom: clamp(16px, 2.6vw, 26px);
 }
 .logo {
+  justify-self: start;
   flex: none; padding: 9px 20px; border-radius: var(--rayon-petit);
   background: var(--foret); color: var(--blanc);
   font-weight: 700; letter-spacing: .06em;
@@ -93,13 +95,6 @@ body {
 .pilule:hover { background: var(--blanc); }
 .pilule--active, .pilule--active:hover { background: var(--foret); color: var(--blanc); }
 
-.rond {
-  flex: none; display: inline-flex; align-items: center; justify-content: center;
-  width: 42px; height: 42px; border-radius: var(--rayon-petit);
-  background: var(--cadre-fond); color: var(--encre);
-  text-decoration: none; font-size: 17px;
-}
-.rond--sombre { background: var(--foret); color: var(--blanc); }
 
 /* ============================================================
    En-tête
@@ -115,11 +110,6 @@ body {
   font-size: clamp(30px, 6vw, 58px); font-weight: 300; line-height: 1.05;
   letter-spacing: -.035em; color: var(--encre);
 }
-.accueil-bas {
-  display: flex; align-items: flex-end; justify-content: space-between;
-  gap: clamp(14px, 4vw, 44px); flex-wrap: wrap;
-  margin-top: clamp(14px, 2.4vw, 24px);
-}
 
 .pastille {
   display: inline-block; padding: 7px 15px; border-radius: 6px;
@@ -133,32 +123,46 @@ body {
   background: var(--cadre-fond); color: var(--encre);
 }
 
-.compteurs { display: flex; gap: clamp(16px, 3.2vw, 40px); }
-.compteur strong {
-  display: block; color: var(--encre);
-  font-size: clamp(30px, 5.4vw, 52px); font-weight: 300; line-height: 1;
-  letter-spacing: -.045em; font-variant-numeric: tabular-nums;
-}
-.compteur span { display: block; margin-top: 4px; font-size: 12px; color: var(--encre-doux); }
 
 /* ============================================================
    La mosaïque de fenêtres
    ============================================================ */
 
-.zone {
-  display: grid; gap: clamp(9px, 1.2vw, 14px);
-  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
-  grid-template-areas:
-    "zone     capteurs"
-    "details  capteurs"
-    "plants   plants";
-}
-.zone + .zone { margin-top: clamp(9px, 1.2vw, 14px); }
+/* Les trois onglets de la page : un seul visible à la fois */
+.onglet[hidden] { display: none; }
+/* Les fiches des plants commencent sous les pots du décor, comme sur la maquette */
+.onglet--plantes { margin-top: 60px; }
 
-.c--zone { grid-area: zone; }
-.c--capteurs { grid-area: capteurs; }
+/* Une bascule posée au-dessus de sa fenêtre, comme sur la maquette */
+.bloc { display: flex; flex-direction: column; gap: clamp(9px, 1.2vw, 14px); min-width: 0; }
+.bascule {
+  display: flex; align-self: flex-start; gap: 4px; max-width: 100%;
+  padding: 5px; border-radius: var(--rayon-petit); background: var(--cadre-fond);
+}
+.bascule-bouton {
+  padding: 10px 22px; border: none; border-radius: 6px;
+  background: none; color: var(--encre);
+  font: inherit; font-size: clamp(15px, 1.6vw, 18px); font-weight: 600;
+  white-space: nowrap; cursor: pointer;
+}
+.bascule-bouton:hover { background: var(--blanc); }
+.bascule-bouton[aria-pressed="true"] { background: var(--foret); color: var(--blanc); }
+.bascule-bouton:focus-visible { outline: 2.5px solid var(--encre); outline-offset: 2px; }
+
+/* Onglet Données : la permittivité puis les détails à gauche,
+   les conductivités à droite */
+.donnees {
+  display: grid; gap: clamp(9px, 1.2vw, 14px); align-items: start;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-areas:
+    "permittivite conductivite"
+    "details      conductivite";
+}
+.c--permittivite { grid-area: permittivite; }
+/* La colonne de droite commence plus bas, comme sur la maquette : la plante
+   en pot du décor occupe le haut, et la bascule viendrait se poser dessus. */
+.donnees-cond { grid-area: conductivite; margin-top: 60px; }
 .c--details { grid-area: details; }
-.c--plants { grid-area: plants; }
 
 /* --- la fenêtre : un cadre vert pâle, une barre de titre, un contenu blanc --- */
 .c {
@@ -333,7 +337,7 @@ body {
   border-radius: 3px; background: var(--encre);
 }
 /* Posée au-dessus du curseur, comme la bulle du dernier bâton des barres */
-.plage-bulle { bottom: calc(100% + 12px); }
+.plage-bulle { bottom: calc(100% + 12px); display: block; }
 .plage-echelle {
   display: flex; justify-content: space-between;
   font-size: 10.5px; color: var(--encre-doux); font-variant-numeric: tabular-nums;
@@ -359,65 +363,35 @@ body {
 }
 .cadran-centre span { margin-top: 5px; font-size: 11px; color: var(--encre-doux); }
 
-/* ---------- Fenêtre de la sonde ---------- */
 
-.segments-noms {
-  display: flex; gap: 4px; margin-bottom: 6px;
-  font-size: 10px; color: var(--encre-doux);
-}
-.segments-noms span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.segments { display: flex; gap: 4px; height: 38px; }
-.segment {
-  border: 1.5px solid var(--trait-fort);
-  display: flex; align-items: center; justify-content: center;
-  min-width: 0; border-radius: 5px;
-  background: var(--pale-rien); color: var(--encre);
-  font-size: 12px; font-weight: 700; overflow: hidden; white-space: nowrap;
-}
-/* Chaque zone garde sa teinte même quand on n'y est pas, mais en version pâle :
-   le texte y reste en encre, donc toujours lisible. */
-.segment[data-zone="dry"] { background: var(--pale-dry); }
-.segment[data-zone="ok"] { background: var(--pale-ok); }
-.segment[data-zone="wet"] { background: var(--pale-wet); }
-/* La zone où l'on se trouve passe en aplat plein, texte blanc */
-.segment[data-actif="oui"] { background: var(--etat); border-color: var(--etat); color: var(--blanc); }
+/* ---------- La permittivité ---------- */
 
-/* Le panneau sombre encastré : le vert forêt du feuillage */
-.panneau-sombre {
-  flex: 1; margin-top: 13px; padding: 14px 16px;
-  border-radius: var(--rayon-petit); background: var(--foret); color: var(--blanc);
+.perm-haut {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
 }
-.sombre-tete {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
-  margin-bottom: 10px;
+.c--permittivite .plage { padding-top: 34px; }
+.perm-infos {
+  display: grid; grid-template-columns: auto 1fr; gap: 6px 16px;
+  margin: 18px 0 0; padding-top: 14px; border-top: 1.5px solid var(--trait);
+  font-size: 12.5px;
 }
-.sombre-tete h3 { margin: 0; font-size: 14px; font-weight: 700; }
-.sombre-compte {
-  font-size: 18px; font-weight: 300; letter-spacing: -.02em;
-  font-variant-numeric: tabular-nums;
+.perm-infos dt { color: var(--encre-doux); }
+.perm-infos dd { margin: 0; font-weight: 600; color: var(--encre); }
+.perm-pied {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap; margin-top: 14px;
 }
+.perm-pied .verdict-quand { margin: 0; padding: 0; }
 
-.capteurs-liste { margin: 0; padding: 0; list-style: none; }
-.capteur {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 8px 0; border-top: 1.5px solid rgba(255, 255, 255, .18);
-}
-.capteur:first-child { border-top: none; }
-.capteur-texte { display: flex; flex-direction: column; min-width: 0; }
-.capteur-nom {
-  font-size: 12.5px; font-weight: 600;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.capteur-heure { font-size: 10px; color: var(--feuille-claire); }
-.capteur-valeur {
-  flex: none; padding: 5px 10px; border-radius: 5px;
-  background: rgba(255, 255, 255, .16); color: var(--blanc);
-  font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-/* Sur le panneau sombre, la valeur reçue prend la version pâle de l'état
-   avec du texte encre : la version pleine serait du foncé sur du foncé. */
-.capteur[data-recu="oui"] .capteur-valeur { background: var(--etat-pale); color: var(--encre); }
+/* ---------- Les conductivités ---------- */
+
+.c--conductivite .cadran { max-width: 250px; margin: 6px auto 4px; }
+/* Le chiffre doit tenir à l’intérieur des graduations, unité comprise */
+.c--conductivite .cadran-centre strong { font-size: clamp(19px, 2vw, 24px); }
+.c--conductivite .zone-resume { align-items: flex-start; }
+.c--conductivite .verdict-titre { margin-top: 16px; }
+.cond-pied { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 
 /* ---------- Fenêtre des détails (accordéon) ---------- */
 
@@ -465,14 +439,13 @@ body {
    Écrans plus étroits
    ============================================================ */
 
-@media (max-width: 1080px) {
-  .zone {
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas:
-      "zone     zone"
-      "capteurs details"
-      "plants   plants";
+
+@media (max-width: 960px) {
+  .donnees {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "permittivite" "conductivite" "details";
   }
+  .donnees-cond { margin-top: 0; }
 }
 
 /* Le verdict passe au-dessus de la vue quand la fenêtre n'est plus assez large
@@ -484,14 +457,10 @@ body {
 
 @media (max-width: 700px) {
   :root { --cadre: 7px; }
-  .zone {
-    grid-template-columns: 1fr;
-    grid-template-areas: "zone" "capteurs" "details" "plants";
-  }
-  .nav { flex-wrap: wrap; }
+  .nav { display: flex; flex-wrap: wrap; justify-content: space-between; }
   .nav-pilules { order: 3; width: 100%; }
-  .accueil-bas { align-items: flex-start; }
-  .compteurs { width: 100%; justify-content: space-between; }
+  .bascule { align-self: stretch; }
+  .bascule-bouton { flex: 1; padding: 10px 12px; }
   .cadran { max-width: 230px; }
 }
 
@@ -633,4 +602,5 @@ body {
 
 @media (max-width: 860px) {
   .deco { display: none; }
+  .onglet--plantes { margin-top: 0; }
 }

@@ -1,131 +1,224 @@
 const titre = document.querySelector('#titre');
-const compteurs = document.querySelector('#compteurs');
 const contenu = document.querySelector('#contenu');
+const pilules = document.querySelectorAll('.pilule[data-onglet]');
 
-// La façon de voir l'humidité que l'on a choisie. Elle vit en dehors des
-// fonctions d'affichage : le tableau de bord se reconstruit toutes les minutes,
-// et sans ça il reviendrait à la vue par défaut sous les doigts de la personne.
-let vueChoisie = 'barres';
+// Ce que la personne a choisi : l'onglet, la mesure affichée dans chaque
+// bascule, la façon de voir le Dashboard. Tout vit en dehors des fonctions
+// d'affichage : la page se reconstruit toutes les minutes, et sans ça elle
+// reviendrait aux choix par défaut sous les doigts de la personne.
+const choix = { sol: 'soil_moisture', conductivite: 'soil_EC', vue: 'barres' };
 
-// Regroupe les plants par sonde : les mesures sont celles du sol, pas celles
-// d'un plant en particulier, donc une sonde = un jeu de fenêtres.
-function grouperParSonde(plants) {
-  const zones = new Map();
-  for (const plant of plants) {
-    const cle = (plant.device && plant.device.device_id) || 'sans-sonde';
-    if (!zones.has(cle)) {
-      zones.set(cle, { deviceId: plant.device ? cle : null, sonde: plant.device, plants: [] });
-    }
-    zones.get(cle).plants.push(plant);
+// ===== Les cinq mesures de la sonde =====
+//
+// Pour chacune : son nom, ce qu'elle mesure, le nombre de décimales qui a du
+// sens, et les mots du verdict. « bas » et « haut » disent sous ou au-dessus
+// de la plage de référence ; la couleur dit si c'est le côté sec (terre cuite)
+// ou le côté humide/froid (bleu).
+const MESURES = {
+  soil_moisture: {
+    nom: 'Humidité', legende: 'humidité du sol', decimales: 1, plage: 'correct',
+    couleurs: { bas: 'dry', haut: 'wet' },
+    mots: { ok: ETATS.ok, bas: ETATS.dry, haut: ETATS.wet },
+  },
+  soil_temperature: {
+    nom: 'Température', legende: 'température du sol', decimales: 1, plage: 'supporté',
+    couleurs: { bas: 'wet', haut: 'dry' },
+    mots: {
+      ok: { titre: 'Température correcte', phrase: 'Le sol reste dans ce que supportent nos trois espèces.' },
+      bas: { titre: 'Le sol est froid', phrase: 'Les racines tournent au ralenti : on évite d’arroser.' },
+      haut: { titre: 'Le sol est chaud', phrase: 'Les racines souffrent de la chaleur : un paillage aiderait.' },
+    },
+  },
+  soil_EC: {
+    nom: 'Conductivité', legende: 'conductivité du sol', decimales: 2, plage: 'repère',
+    couleurs: { bas: 'ok', haut: 'dry' },
+    mots: {
+      ok: { titre: 'Sol peu salé', phrase: 'Peu de sels dissous dans la terre : rien à signaler.' },
+      haut: { titre: 'Sol chargé en sels', phrase: 'Trop de sels dissous : pas d’engrais, et un arrosage à l’eau claire.' },
+    },
+  },
+  soil_pore_EC: {
+    nom: 'Cond. de l’eau', legende: 'conductivité de l’eau du sol', decimales: 2, plage: 'repère',
+    couleurs: { bas: 'ok', haut: 'dry' },
+    mots: {
+      ok: { titre: 'Eau du sol peu salée', phrase: 'L’eau autour des racines reste douce : rien à signaler.' },
+      haut: { titre: 'Eau du sol salée', phrase: 'L’eau autour des racines est chargée en sels : pas d’engrais.' },
+    },
+  },
+  epsilon: {
+    nom: 'Permittivité', legende: 'permittivité diélectrique, sans unité', decimales: 1, plage: 'correct',
+    couleurs: { bas: 'dry', haut: 'wet' },
+    mots: {
+      ok: { titre: 'Permittivité correcte', phrase: 'Elle traduit une humidité dans la bonne plage.' },
+      bas: { titre: 'Permittivité basse', phrase: 'Elle traduit un sol trop sec.' },
+      haut: { titre: 'Permittivité haute', phrase: 'Elle traduit un sol détrempé.' },
+    },
+  },
+};
+const METRIQUES = Object.keys(MESURES);
+
+// ===== Les plages de référence =====
+
+// La permittivité est ce que la sonde mesure vraiment : l'humidité en est
+// déduite par la formule de Topp (1980). On vérifie : 7,4 donne 13,5 %, et la
+// sonde annonce 13,4 %. On s'en sert dans l'autre sens, pour traduire la plage
+// d'humidité correcte en plage de permittivité.
+function toppHumidite(e) {
+  return -0.053 + 0.0292 * e - 0.00055 * e ** 2 + 0.0000043 * e ** 3;
+}
+function toppPermittivite(humidite) {
+  let bas = 1, haut = 80; // de l'air à l'eau pure
+  for (let i = 0; i < 40; i++) {
+    const milieu = (bas + haut) / 2;
+    if (toppHumidite(milieu) < humidite) bas = milieu; else haut = milieu;
   }
-  return [...zones.values()];
+  return Math.round(((bas + haut) / 2) * 10) / 10;
 }
 
-// ===== La fenêtre =====
-// Un cadre vert pâle, une barre de titre, un contenu blanc.
-// Toutes les cartes passent par là.
+// Une plage { min, max } par mesure.
+// - Humidité : celle que l'API donne pour la sonde.
+// - Température : celle que supportent TOUTES nos espèces, d'après leur fiche
+//   botanique (le plus haut des minimums, le plus bas des maximums).
+// - Conductivités : l'API n'en donne pas. Ce sont des repères agronomiques
+//   courants, à ajuster si l'enseignant en fournit d'autres : un sol devient
+//   « salé » vers 4 mS/cm en extrait saturé, soit environ 8 mS/cm dans l'eau
+//   du sol ; la conductivité globale d'un sol sain reste sous 2 mS/cm.
+// - Permittivité : la plage d'humidité traduite par Topp.
+const REPERES_CONDUCTIVITE = { soil_EC: { min: 0, max: 2 }, soil_pore_EC: { min: 0, max: 8 } };
+
+function reperesDe(plant, especes) {
+  const sol = plant.soil_status;
+  const reperes = { ...REPERES_CONDUCTIVITE };
+  if (sol) {
+    reperes.soil_moisture = { min: sol.min, max: sol.max };
+    reperes.epsilon = { min: toppPermittivite(sol.min / 100), max: toppPermittivite(sol.max / 100) };
+  }
+  const temperatures = especes.map((e) => e && e.care && e.care.soil_temperature_c).filter(Boolean);
+  if (temperatures.length) {
+    const min = Math.max(...temperatures.map((t) => t.min));
+    const max = Math.min(...temperatures.map((t) => t.max));
+    if (min < max) reperes.soil_temperature = { min, max };
+  }
+  return reperes;
+}
+
+// Tout ce qu'il faut pour afficher une mesure, rassemblé une fois pour toutes
+function lecture(cle, zone) {
+  const conf = MESURES[cle];
+  const m = mesure(zone.plant, cle);
+  const repere = zone.reperes[cle] || null;
+
+  let juge = 'inconnu';
+  if (m && m.v !== null) {
+    if (cle === 'soil_moisture') {
+      // L'humidité garde le verdict de l'API : c'est la référence officielle
+      juge = { ok: 'ok', dry: 'bas', wet: 'haut' }[etatDe(zone.plant)] || 'inconnu';
+    } else if (repere) {
+      juge = m.v < repere.min ? 'bas' : m.v > repere.max ? 'haut' : 'ok';
+    }
+  }
+
+  return {
+    cle, conf, m, repere, juge,
+    historique: zone.historiques[cle] || null,
+    couleur: juge === 'ok' ? 'ok' : juge === 'inconnu' ? 'unknown' : conf.couleurs[juge],
+    mots: conf.mots[juge] || ETATS.unknown,
+  };
+}
+
+// ===== Petites pièces =====
+
+// Une fenêtre : un cadre vert pâle, un titre si besoin, un contenu blanc
 function fenetre(classe, nom, note) {
   const carte = el('article', 'c ' + classe);
-
-  const barre = el('div', 'c-entete');
-  const titres = el('div', 'c-titres');
-  titres.append(el('h2', 'c-titre', nom));
-  if (note) titres.append(el('span', 'c-note', note));
-  barre.append(titres);
-
+  if (nom) {
+    const barre = el('div', 'c-entete');
+    const titres = el('div', 'c-titres');
+    titres.append(el('h2', 'c-titre', nom));
+    if (note) titres.append(el('span', 'c-note', note));
+    barre.append(titres);
+    carte.append(barre);
+  }
   const corps = el('div', 'c-contenu');
-  carte.append(barre, corps);
+  carte.append(corps);
   return { carte, corps };
 }
 
-function remplirCompteurs(plants) {
-  const capteurs = plants[0] ? plants[0].latest.length : 0;
-  const chiffres = [
-    [String(plants.length), plants.length > 1 ? 'Plants' : 'Plant'],
-    [String(capteurs), capteurs > 1 ? 'Capteurs' : 'Capteur'],
-    ['24 h', 'Suivi'],
-  ];
-  compteurs.replaceChildren(...chiffres.map(([valeur, nom]) => {
-    const item = el('div', 'compteur');
-    item.append(el('strong', null, valeur), el('span', null, nom));
-    return item;
-  }));
+// La grande bascule au-dessus d'une fenêtre : « Humidité | Température »
+function creerBascule(nom, cles, choisie, quandChoisir) {
+  const bascule = el('div', 'bascule');
+  bascule.setAttribute('role', 'group');
+  bascule.setAttribute('aria-label', nom);
+  for (const cle of cles) {
+    const bouton = el('button', 'bascule-bouton', MESURES[cle].nom);
+    bouton.type = 'button';
+    bouton.setAttribute('aria-pressed', cle === choisie ? 'true' : 'false');
+    bouton.addEventListener('click', () => quandChoisir(cle));
+    bascule.append(bouton);
+  }
+  return bascule;
 }
 
-// ===== Les trois façons de voir l'humidité =====
+// « correct : 5–25 % », « supporté : 3–35 °C », « repère : 0–2 mS/cm »
+function pastillePlage(l) {
+  if (!l.repere) return null;
+  const unite = l.m && l.m.unit ? ' ' + l.m.unit : '';
+  const n = (v) => v.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+  return el('span', 'pastille pastille--clair',
+    l.conf.plage + ' : ' + n(l.repere.min) + '–' + n(l.repere.max) + unite);
+}
+
+function dateReleve(l) {
+  if (!l.m || !l.m.t) return null;
+  const date = document.createElement('time');
+  date.dateTime = l.m.t;
+  date.textContent = 'Relevé ' + depuis(l.m.t);
+  date.className = 'verdict-quand';
+  return date;
+}
+
+// Le verdict : l'aplat de couleur et la phrase qui dit quoi faire
+function verdict(l, avecValeur) {
+  const bloc = el('div', 'zone-resume');
+  if (avecValeur) {
+    bloc.append(
+      el('p', 'verdict-valeur', formater(l.m)),
+      el('p', 'verdict-mesure', l.conf.legende),
+    );
+  }
+  bloc.append(el('p', 'verdict-titre', l.mots.titre), el('p', 'verdict-phrase', l.mots.phrase));
+  return bloc;
+}
+
+// ===== Onglet Dashboard : humidité ou température =====
 //
-// C'est toujours la même mesure. Les barres se comparent heure par heure, la
-// réglette situe la mesure dans la plage correcte, l'anneau la situe sur toute
-// l'échelle. Une seule est affichée à la fois : trois vues du même chiffre
-// posées côte à côte, cela ne fait jamais que trois fois le même chiffre.
-
-function creerCadran(plant) {
-  const cadran = el('div', 'cadran');
-  const centre = el('div', 'cadran-centre');
-  centre.append(
-    el('strong', null, formater(mesure(plant, 'soil_moisture'))),
-    el('span', null, 'humidité du sol'),
-  );
-  cadran.append(creerAnneau(plant.soil_status), centre);
-  return cadran;
-}
+// Une mesure à la fois, choisie par la bascule. À gauche ce qu'il faut savoir,
+// à droite la même mesure vue en barres (cycle de la journée) ou sur la
+// réglette (sa place dans la plage de référence).
 
 const VUES = {
-  barres: {
-    nom: 'Barres',
-    construire: (plant, historique) => creerBarres(historique, plant.soil_status),
-  },
-  plage: {
-    nom: 'Plage',
-    construire: (plant) => creerPlage(plant.soil_status, mesure(plant, 'soil_moisture')),
-  },
-  niveau: {
-    nom: 'Niveau',
-    construire: (plant) => creerCadran(plant),
-  },
+  barres: { nom: 'Barres', construire: (l) => creerBarres(l.historique, l.repere) },
+  plage: { nom: 'Plage', construire: (l) => creerPlage(l.repere, l.m, l.conf.nom) },
 };
 
-// ===== Les fenêtres =====
+function carteMesure(l) {
+  const { carte, corps } = fenetre('c--mesure');
+  carte.dataset.sol = l.couleur;
+  carte.setAttribute('aria-label', l.conf.nom);
 
-// La grande fenêtre : le verdict, et à côté l'humidité à voir de trois façons.
-function carteZone(plant, historique, cle) {
-  const etat = etatDe(plant);
-  const mots = ETATS[etat];
-  const sol = plant.soil_status;
-  const humidite = mesure(plant, 'soil_moisture');
+  const resume = verdict(l, true);
+  const quand = dateReleve(l);
+  if (quand) resume.append(quand);
 
-  const { carte, corps } = fenetre('c--zone', 'Notre zone');
-  carte.dataset.sol = etat;
-
-  // --- à gauche : ce qu'il faut savoir en un coup d'œil ---
-  const resume = el('div', 'zone-resume');
-  resume.append(
-    el('p', 'verdict-valeur', formater(humidite)),
-    el('p', 'verdict-mesure', 'humidité du sol'),
-    el('p', 'verdict-titre', mots.titre),
-    el('p', 'verdict-phrase', mots.phrase),
-  );
-
-  const quand = (sol && sol.measured_at) || (humidite && humidite.t);
-  if (quand) {
-    const date = document.createElement('time');
-    date.dateTime = quand;
-    date.textContent = 'Relevé ' + depuis(quand);
-    date.className = 'verdict-quand';
-    resume.append(date);
-  }
-
-  // --- à droite : la même humidité, vue autrement ---
   const vue = el('div', 'vue');
   const corpsVue = el('div', 'vue-corps');
-  corpsVue.id = 'vue-' + cle;
+  corpsVue.id = 'vue-' + l.cle;
 
-  // Les trois vues sont construites d'avance : la bascule est alors immédiate,
-  // et on sait tout de suite lesquelles sont possibles — sans historique, il ne
-  // reste que l'anneau, et le choix n'a plus lieu d'être proposé.
+  // Les vues sont construites d'avance : la bascule est immédiate, et on sait
+  // tout de suite lesquelles sont possibles (sans historique, pas de barres).
   const pretes = {};
   for (const nom of Object.keys(VUES)) {
-    const noeud = VUES[nom].construire(plant, historique);
+    const noeud = VUES[nom].construire(l);
     if (noeud) pretes[nom] = noeud;
   }
   const possibles = Object.keys(pretes);
@@ -140,34 +233,32 @@ function carteZone(plant, historique, cle) {
 
   const tete = el('div', 'vue-tete');
   if (possibles.length > 1) {
-    const choix = el('div', 'vue-choix');
-    choix.setAttribute('role', 'group');
-    choix.setAttribute('aria-label', 'Façon de voir l’humidité');
+    const groupe = el('div', 'vue-choix');
+    groupe.setAttribute('role', 'group');
+    groupe.setAttribute('aria-label', 'Façon de voir la mesure');
     for (const nom of possibles) {
       const bouton = el('button', 'vue-bouton', VUES[nom].nom);
       bouton.type = 'button';
       bouton.dataset.vue = nom;
       bouton.setAttribute('aria-controls', corpsVue.id);
-      bouton.addEventListener('click', () => { vueChoisie = nom; afficher(nom); });
+      bouton.addEventListener('click', () => { choix.vue = nom; afficher(nom); });
       boutons.push(bouton);
-      choix.append(bouton);
+      groupe.append(bouton);
     }
-    tete.append(choix);
+    tete.append(groupe);
   }
-
-  const tendance = creerTendance(historique);
+  const tendance = creerTendance(l.historique, l.conf.decimales);
   if (tendance) tete.append(tendance);
   if (tete.childElementCount) vue.append(tete);
 
   vue.append(corpsVue);
-  afficher(pretes[vueChoisie] ? vueChoisie : possibles[0]);
+  if (possibles.length) afficher(pretes[choix.vue] ? choix.vue : possibles[0]);
 
-  // La légende de la bande de fond : sans elle, on ne sait pas ce que la zone
-  // colorée derrière les barres représente, ni ce que hachure la réglette.
-  if (sol) {
+  // La légende de la bande de fond et des hachures
+  const plage = pastillePlage(l);
+  if (plage) {
     const pied = el('p', 'vue-pied');
-    pied.append(el('span', 'pastille pastille--clair',
-      'correct : ' + sol.min + '–' + sol.max + ' ' + sol.unit));
+    pied.append(plage);
     vue.append(pied);
   }
 
@@ -177,53 +268,92 @@ function carteZone(plant, historique, cle) {
   return carte;
 }
 
-// Fenêtre de droite : la place du sol sur l'échelle, puis le détail des capteurs
-function carteCapteurs(plant, sonde) {
-  const etat = etatDe(plant);
-  const { carte, corps } = fenetre('c--capteurs', 'Sonde', sonde ? sonde.name : '—');
-  carte.dataset.sol = etat;
-  const sol = plant.soil_status;
+function ongletTableau(zone) {
+  const bloc = el('div', 'bloc');
+  const dessiner = () => {
+    bloc.replaceChildren(
+      creerBascule('Mesure affichée', ['soil_moisture', 'soil_temperature'], choix.sol, (cle) => {
+        choix.sol = cle;
+        dessiner();
+        // La bascule vient d'être reconstruite : on rend le focus au bouton choisi
+        bloc.querySelector('.bascule-bouton[aria-pressed="true"]').focus();
+      }),
+      carteMesure(lecture(choix.sol, zone)),
+    );
+  };
+  dessiner();
+  return [bloc];
+}
 
-  // Les trois zones de l'échelle : celle où l'on se trouve est pleine, les autres pâles
-  if (sol) {
-    const haut = hautEchelle(sol, [sol.moisture]);
-    // L'unité n'est écrite qu'une fois, au milieu : les segments extrêmes sont
-    // étroits et « > 25 % » s'y afficherait tronqué.
-    const segments = [
-      { cle: 'dry', texte: '< ' + sol.min, part: sol.min / haut },
-      { cle: 'ok', texte: sol.min + '–' + sol.max + ' ' + sol.unit, part: (sol.max - sol.min) / haut },
-      { cle: 'wet', texte: '> ' + sol.max, part: (haut - sol.max) / haut },
-    ];
-    const noms = el('div', 'segments-noms');
-    const barre = el('div', 'segments');
-    for (const segment of segments) {
-      const nom = el('span', null, segment.texte);
-      nom.style.flex = segment.part;
-      noms.append(nom);
+// ===== Onglet Données =====
 
-      const part = el('div', 'segment');
-      part.style.flex = segment.part;
-      part.dataset.actif = segment.cle === etat ? 'oui' : 'non';
-      part.dataset.zone = segment.cle;
-      if (segment.cle === etat) part.textContent = ETATS[etat].mot;
-      barre.append(part);
-    }
-    corps.append(noms, barre);
+// La permittivité : une réglette, et ce qu'elle veut dire en humidité
+function cartePermittivite(zone) {
+  const l = lecture('epsilon', zone);
+  const { carte, corps } = fenetre('c--permittivite', l.conf.nom);
+  carte.dataset.sol = l.couleur;
+
+  const haut = el('div', 'perm-haut');
+  haut.append(verdict(l, true));
+  const tendance = creerTendance(l.historique, l.conf.decimales);
+  if (tendance) haut.append(tendance);
+  corps.append(haut);
+
+  const plage = creerPlage(l.repere, l.m, l.conf.nom);
+  if (plage) corps.append(plage);
+
+  // Les infos qui donnent un sens au chiffre : une permittivité seule ne
+  // parle à personne, une humidité et deux repères physiques, si.
+  const infos = el('dl', 'perm-infos');
+  const ligne = (cle, valeur) => infos.append(el('dt', null, cle), el('dd', null, valeur));
+  if (l.m && l.m.v !== null) {
+    const humidite = Math.round(toppHumidite(l.m.v) * 1000) / 10;
+    ligne('Humidité correspondante', '≈ ' + nombre(humidite, '%') + ' (formule de Topp)');
   }
+  const sol = zone.plant.soil_status;
+  if (l.repere && sol) {
+    ligne('Plage correcte', nombre(l.repere.min) + ' à ' + nombre(l.repere.max) +
+      ', soit ' + sol.min + ' à ' + sol.max + ' ' + sol.unit + ' d’humidité');
+  }
+  ligne('Repères', 'air 1 · sol sec 3 à 5 · eau 80');
+  corps.append(infos);
 
-  // Le panneau vert sombre : le détail brut, pour qui veut les chiffres
-  const sombre = el('div', 'panneau-sombre');
-  const tete = el('div', 'sombre-tete');
-  const recus = plant.latest.filter((m) => m.v !== null).length;
-  tete.append(el('h3', null, 'Relevés'), el('span', 'sombre-compte', recus + '/' + plant.latest.length));
-  sombre.append(tete, creerListeCapteurs(plant));
-  corps.append(sombre);
-
+  const pied = el('div', 'perm-pied');
+  const pastille = pastillePlage(l);
+  if (pastille) pied.append(pastille);
+  const quand = dateReleve(l);
+  if (quand) pied.append(quand);
+  corps.append(pied);
   return carte;
 }
 
-// Fenêtre du bas à gauche : les détails qu'on ne regarde pas tous les jours
-function carteDetails(plant, sonde, plants) {
+// Les deux conductivités, une à la fois, avec l'anneau pour seul graphique
+function carteConductivite(l) {
+  const { carte, corps } = fenetre('c--conductivite');
+  carte.dataset.sol = l.couleur;
+  carte.setAttribute('aria-label', l.conf.nom);
+
+  const cadran = el('div', 'cadran');
+  const centre = el('div', 'cadran-centre');
+  centre.append(el('strong', null, formater(l.m)), el('span', null, l.conf.legende));
+  cadran.append(creerAnneau(l.repere, l.m, l.conf.nom), centre);
+  corps.append(cadran, verdict(l, false));
+
+  const pied = el('div', 'cond-pied');
+  const tendance = creerTendance(l.historique, l.conf.decimales);
+  if (tendance) pied.append(tendance);
+  const plage = pastillePlage(l);
+  if (plage) pied.append(plage);
+  corps.append(pied);
+
+  const quand = dateReleve(l);
+  if (quand) corps.append(quand);
+  return carte;
+}
+
+// Les détails qu'on ne regarde pas tous les jours : inchangés
+function carteDetails(zone) {
+  const { plant, sonde, plants } = zone;
   const { carte, corps } = fenetre('c--details', 'Détails');
   carte.dataset.sol = etatDe(plant);
   const sol = plant.soil_status;
@@ -267,8 +397,30 @@ function carteDetails(plant, sonde, plants) {
   return carte;
 }
 
-// Fenêtre du bas : les plants de la zone
-function cartePlants(plants) {
+function ongletDonnees(zone) {
+  const grille = el('div', 'donnees');
+
+  const conductivite = el('div', 'bloc donnees-cond');
+  const dessiner = () => {
+    conductivite.replaceChildren(
+      creerBascule('Conductivité affichée', ['soil_EC', 'soil_pore_EC'], choix.conductivite, (cle) => {
+        choix.conductivite = cle;
+        dessiner();
+        conductivite.querySelector('.bascule-bouton[aria-pressed="true"]').focus();
+      }),
+      carteConductivite(lecture(choix.conductivite, zone)),
+    );
+  };
+  dessiner();
+
+  grille.append(cartePermittivite(zone), conductivite, carteDetails(zone));
+  return [grille];
+}
+
+// ===== Onglet Plantes =====
+
+function ongletPlantes(zone) {
+  const { plants } = zone;
   const { carte, corps } = fenetre(
     'c--plants',
     plants.length > 1 ? 'Nos plants' : 'Notre plant',
@@ -277,44 +429,92 @@ function cartePlants(plants) {
   const grille = el('div', 'grille');
   grille.append(...plants.map(creerCarte));
   corps.append(grille);
-  return carte;
+  return [carte];
 }
 
-function creerZone(zone, historique, i) {
-  const premier = zone.plants[0];
-  const section = el('section', 'zone');
-  section.append(
-    carteZone(premier, historique, zone.deviceId || 'zone' + i),
-    carteCapteurs(premier, zone.sonde),
-    carteDetails(premier, zone.sonde, zone.plants),
-    cartePlants(zone.plants),
-  );
-  return section;
+// ===== Les onglets =====
+// Trois vues d'une même page : l'adresse (#donnees, #plantes) dit laquelle
+// montrer. Le bouton « précédent » du navigateur et le rechargement marchent
+// donc comme sur des pages séparées, sans tout recharger depuis l'API.
+
+const ONGLETS = { tableau: ongletTableau, donnees: ongletDonnees, plantes: ongletPlantes };
+
+function ongletDemande() {
+  const nom = location.hash.slice(1);
+  return ONGLETS[nom] ? nom : 'tableau';
 }
+
+function montrerOnglet() {
+  const actif = ongletDemande();
+  for (const pilule of pilules) {
+    const oui = pilule.dataset.onglet === actif;
+    pilule.classList.toggle('pilule--active', oui);
+    if (oui) pilule.setAttribute('aria-current', 'page');
+    else pilule.removeAttribute('aria-current');
+  }
+  for (const section of contenu.querySelectorAll('.onglet')) {
+    section.hidden = section.dataset.onglet !== actif;
+  }
+}
+window.addEventListener('hashchange', montrerOnglet);
 
 // ===== Le chargement =====
+
+// Regroupe les plants par sonde : les mesures sont celles du sol, pas celles
+// d'un plant en particulier, donc une sonde = un jeu de fenêtres.
+function grouperParSonde(plants) {
+  const zones = new Map();
+  for (const plant of plants) {
+    const cle = (plant.device && plant.device.device_id) || 'sans-sonde';
+    if (!zones.has(cle)) {
+      zones.set(cle, { deviceId: plant.device ? cle : null, sonde: plant.device, plants: [] });
+    }
+    zones.get(cle).plants.push(plant);
+  }
+  return [...zones.values()];
+}
+
+// Les cinq historiques d'une sonde, en parallèle. Un historique qui échoue
+// n'empêche rien : la mesure s'affiche, simplement sans ses barres.
+async function lireHistoriques(deviceId) {
+  const series = await Promise.all(METRIQUES.map((cle) =>
+    (deviceId ? lireHistorique(deviceId, cle).catch(() => null) : null)));
+  return Object.fromEntries(METRIQUES.map((cle, i) => [cle, series[i]]));
+}
 
 async function afficherTableauDeBord() {
   try {
     const tracker = await lireApi('/ar/trackers/' + MON_TRACKER);
-    titre.textContent = tracker.name;
+    // « T07 · Nord centre-ouest » : le T07 est déjà dans le logo
+    const nom = tracker.name.split('·').pop().trim();
+    titre.textContent = nom;
+    document.title = 'T07 · ' + nom;
 
     const plants = await lirePlants(tracker.plants);
     const zones = grouperParSonde(plants);
+    await Promise.all(zones.map(async (zone) => {
+      zone.plant = zone.plants[0];
+      const [historiques, especes] = await Promise.all([
+        lireHistoriques(zone.deviceId),
+        lireEspeces(zone.plants),
+      ]);
+      zone.historiques = historiques;
+      zone.reperes = reperesDe(zone.plant, especes);
+    }));
 
-    // Une série par sonde, en parallèle. Si l'historique échoue, les fenêtres
-    // s'affichent quand même : c'est un bonus, pas le cœur de l'information.
-    const historiques = await Promise.all(
-      zones.map((zone) => (zone.deviceId ? lireHistorique(zone.deviceId).catch(() => null) : null)),
-    );
-
-    remplirCompteurs(plants);
-    contenu.replaceChildren(...zones.map((zone, i) => creerZone(zone, historiques[i], i)));
+    const sections = Object.entries(ONGLETS).map(([nom, construire]) => {
+      const section = el('section', 'onglet onglet--' + nom);
+      section.dataset.onglet = nom;
+      for (const zone of zones) section.append(...construire(zone));
+      return section;
+    });
+    contenu.replaceChildren(...sections);
+    montrerOnglet();
   } catch (erreur) {
     console.error(erreur);
     // Un rafraîchissement raté ne doit pas effacer ce qui est déjà affiché :
     // on garde les dernières valeurs connues et on prévient en haut de page.
-    if (contenu.querySelector('.zone')) {
+    if (contenu.querySelector('.onglet')) {
       if (!contenu.querySelector('.hors-ligne')) {
         contenu.prepend(el('p', 'message hors-ligne', 'Mesures momentanément indisponibles.'));
       }
