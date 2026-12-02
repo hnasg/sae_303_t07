@@ -1,10 +1,10 @@
 // ===== Réglages du groupe : ce sont les seules lignes à adapter =====
 const API = 'https://web-mmi2.iutbeziers.fr/~damien.marill/jardin-api';
 const MON_TRACKER = 't07-nord-centre-ouest'; // notre tracker : T07 · Nord centre-ouest
-// Le pack définitif n'existe pas encore (aucun tracker compilé côté API) :
-// on reste sur le pack de remplissage pour tester l'AR, à remplacer dès que Damien
-// donne le slug du vrai pack. Le reste du code n'aura pas à changer.
-const PACK = 'fake-pack';
+// Le pack du jardin : un seul fichier .mind avec les dix trackers T01 à T10.
+// Notre tracker y est le n° 6 (target_index). Pour retester sans le vrai
+// tracker sous la main, le pack de remplissage s'appelle 'fake-pack'.
+const PACK = 'jardin';
 
 // ===== Vocabulaire d'affichage =====
 
