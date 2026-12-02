@@ -12,7 +12,7 @@ const COULEURS = {
   // Les bandeaux et la jauge reprennent la palette du site : le prune du
   // bandeau, et le vert sapin pour signaler notre zone.
   prune: '#5b2a62',       // le prune des bandeaux et du fond de la jauge (blanc dessus : 10,8:1)
-  accent: '#1d5c3f',      // le bandeau de notre tracker, en vert sapin (blanc dessus : 7,9:1)
+  accent: '#2f7a52',      // le bandeau de notre tracker, en vert foncé (blanc dessus : 5,3:1)
   violet: '#7a63c8',      // les fleurs bleues et violettes
   rose: '#c4466f',        // les fleurs roses et rouges
   jaune: '#e8c23d',       // les fleurs jaunes

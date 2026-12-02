@@ -1,139 +1,123 @@
 
 /* ============================================================
    T07 · Jardin de l'IUT
-   Esthétique : un bandeau prune, des cartes blanches posées sur
-   un fond blanc pervenche, trois couleurs vives et pas une de plus.
-   Toutes les couleurs de texte sont choisies pour dépasser le
-   seuil WCAG AA (4,5:1) sur leur fond ; les valeurs mesurées sont
-   notées à côté de chaque variable.
+   Esthétique : un fond noir, des panneaux à peine plus clairs
+   bordés d'un filet prune, et des aplats nets. Pas de flou, pas
+   de dégradé, pas d'ombre : la hiérarchie vient de la typographie.
+   La police reste celle du système, comme depuis le début du projet.
+   Les textes dépassent le seuil WCAG AA (4,5:1) sur leur fond ;
+   les rapports mesurés sont notés à côté des variables.
    ============================================================ */
 
-:root {
-  /* La palette : pervenche, magenta, vert sapin, prune velours, noir.
-     Les noms des variables sont restés ceux de l'ancienne palette pour ne rien
-     casser ; leur rôle n'a pas changé :
-     - « violet » (prune velours) porte la page : bandeau, chiffres, panneaux ;
-     - « cobalt » (vert sapin) signale ce qui est choisi : onglet, barre, bouton ;
-     - « citron » (magenta) est l'étincelle : le logo, une fiche sur trois. */
 
+:root {
   /* --- Les fonds --- */
-  --papier: #f6f2ff;        /* la page, blanc pervenche */
-  --blanc: #ffffff;         /* les cartes */
-  --lavande-pale: #ece5fd;  /* les pastilles et les petits fonds sur blanc */
-  --violet: #5b2a62;        /* prune velours : bandeau et panneaux (blanc dessus : 10,8:1) */
-  --violet-nuit: #451f4b;   /* le menu déroulant, posé sur le bandeau (blanc : 13,5:1) */
-  --cobalt: #1d5c3f;        /* vert sapin : ce qui est choisi (blanc dessus : 7,9:1) */
-  --citron: #bf40fa;        /* magenta : l'étincelle (encre dessus : 5,2:1) */
+  --fond: #040607;          /* la page, noir */
+  --surface: #0d0a10;       /* les panneaux, un cran au-dessus du noir */
+  --velours: #5b2a62;       /* prune velours : bords des panneaux, barres, onglet choisi */
+  --velours-clair: #7a3b83; /* la barre survolée */
 
   /* --- Les textes --- */
-  --encre: #040607;         /* 18,4:1 sur papier */
-  --encre-doux: #5c5266;    /*  7,4:1 sur blanc · 6,0:1 sur la pervenche pâle */
-  --lavande-claire: #e3d9fc; /* pervenche, 8,0:1 sur prune : textes secondaires des panneaux */
+  --pervenche: #e3d9fc;     /* le texte courant : 15,1:1 sur la surface */
+  --gris: #a79cc1;          /* le texte secondaire : 7,6:1 sur la surface */
+  --blanc: #ffffff;         /* les grands chiffres, le texte sur prune (10,8:1) */
+
+  /* --- Les accents --- */
+  --magenta: #bf40fa;       /* l'étincelle : surtitre, tendance, code des plants (5,0:1) */
+  --vert: #2f7a52;          /* vert foncé : ce qui va bien, la mesure du moment (blanc dessus : 5,3:1) */
+  --vert-clair: #7fbf97;    /* les bornes de la plage, lisibles sur le noir (9,4:1) */
+  --vert-texte: #9fd8b5;    /* le texte de la pastille de plage (11,6:1) */
 
   /* --- Les traits --- */
-  --trait: #ebe4fb;         /* les bords des cartes et les séparateurs */
-  --trait-fort: #cfc3ee;    /* les pistes de jauges et d'anneaux */
-  --gris-barre: #8e83a3;    /* 3,5:1 sur blanc : les barres d'historique, peu saturées
-                               pour que la barre choisie, en vert sapin, ressorte */
+  --filet: #2a2130;         /* séparateurs, grille, pistes */
 
   /* --- Les états du sol ---
-     Chaque état a quatre versions :
-     - fond  : l'aplat du verdict, avec le texte qui va dessus (texte) ;
-     - trait : la version assez foncée pour se voir sur blanc (anneau, hachures) ;
-     - pale  : la version très claire, pour les fonds derrière les barres.
-     « Sec » est le seul magenta : impossible à confondre avec le reste. */
-  --ok-fond: #bfe3cd;    --ok-texte: #040607;    --ok-trait: #1d5c3f;    --ok-pale: #e7f4ec;
-  --wet-fond: #e3d9fc;   --wet-texte: #040607;   --wet-trait: #5b2a62;   --wet-pale: #f1ebfe;
-  --dry-fond: #bf40fa;   --dry-texte: #040607;   --dry-trait: #9a1fd4;   --dry-pale: #f6e3fe;
-  --rien-fond: #e3dfea;  --rien-texte: #040607;  --rien-trait: #6f6578;  --rien-pale: #f0edf4;
+     fond : l'aplat du verdict, avec son texte ; trait : la version qui se voit
+     sur le noir (anneau, hachures, jauge). « Sec » est le seul magenta. */
+  --ok-fond: #2f7a52;    --ok-texte: #ffffff;    --ok-trait: #7fbf97;
+  --wet-fond: #e3d9fc;   --wet-texte: #040607;   --wet-trait: #e3d9fc;
+  --dry-fond: #bf40fa;   --dry-texte: #040607;   --dry-trait: #bf40fa;
+  --rien-fond: #2a2130;  --rien-texte: #e3d9fc;  --rien-trait: #8d82a3;
 
-  /* Valeurs par défaut, pour tout ce qui vit hors d'un [data-sol] */
   --etat: var(--rien-fond);
   --etat-texte: var(--rien-texte);
   --etat-trait: var(--rien-trait);
-  --etat-pale: var(--rien-pale);
 
-  --ombre: 0 8px 24px rgba(91, 42, 98, .10); /* une ombre douce, teintée de prune */
-  --rayon: 14px;
-  --rayon-petit: 8px;
-  --cadre: 9px;
+  /* La police du projet : celle du système. Le mono ne sert qu'au code des plants. */
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --code: ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --rayon: 12px;
+  --rayon-petit: 6px;
 }
 
 /* La couleur de l'état du sol, héritée par tout ce qui est dans un [data-sol] */
-[data-sol] { --etat: var(--rien-fond); --etat-texte: var(--rien-texte); --etat-trait: var(--rien-trait); --etat-pale: var(--rien-pale); }
-[data-sol="ok"] { --etat: var(--ok-fond); --etat-texte: var(--ok-texte); --etat-trait: var(--ok-trait); --etat-pale: var(--ok-pale); }
-[data-sol="wet"] { --etat: var(--wet-fond); --etat-texte: var(--wet-texte); --etat-trait: var(--wet-trait); --etat-pale: var(--wet-pale); }
-[data-sol="dry"] { --etat: var(--dry-fond); --etat-texte: var(--dry-texte); --etat-trait: var(--dry-trait); --etat-pale: var(--dry-pale); }
+[data-sol] { --etat: var(--rien-fond); --etat-texte: var(--rien-texte); --etat-trait: var(--rien-trait); }
+[data-sol="ok"] { --etat: var(--ok-fond); --etat-texte: var(--ok-texte); --etat-trait: var(--ok-trait); }
+[data-sol="wet"] { --etat: var(--wet-fond); --etat-texte: var(--wet-texte); --etat-trait: var(--wet-trait); }
+[data-sol="dry"] { --etat: var(--dry-fond); --etat-texte: var(--dry-texte); --etat-trait: var(--dry-trait); }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  padding: clamp(8px, 2vh, 22px) clamp(10px, 2.5vw, 34px);
-  /* La page fait au moins la hauteur de l'écran : le contenu s'étire pour la remplir */
+  padding: clamp(14px, 2.6vh, 30px) clamp(14px, 3vw, 48px) clamp(14px, 3vh, 44px);
   min-height: 100vh; min-height: 100dvh;
   display: flex; flex-direction: column;
-  background: var(--papier);
-  color: var(--encre);
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--fond);
+  color: var(--pervenche);
+  font-family: var(--sans);
   line-height: 1.45;
   -webkit-text-size-adjust: 100%;
 }
 
-.cadre { position: relative; max-width: 1240px; margin: 0 auto; width: 100%; flex: 1; display: flex; flex-direction: column; }
+.cadre { position: relative; max-width: 1550px; margin: 0 auto; width: 100%; flex: 1; display: flex; flex-direction: column; }
 
 /* ============================================================
-   Le bandeau violet : navigation, titre et plantes du décor
+   L'en-tête : navigation, titre et plantes du décor
    ============================================================ */
 
-.bandeau {
-  position: relative;
-  margin-bottom: clamp(10px, 1.8vh, 18px);
-  padding: clamp(12px, 2vh, 20px) clamp(14px, 2vw, 26px) clamp(16px, 2.8vh, 28px);
-  border-radius: var(--rayon);
-  background: var(--violet); color: var(--blanc);
-}
+.bandeau { position: relative; margin-bottom: clamp(22px, 3.6vh, 40px); }
 
 .nav {
   /* Le logo à gauche, les onglets au centre */
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
-  margin-bottom: clamp(10px, 2vh, 22px);
+  margin-bottom: clamp(22px, 4vh, 36px);
 }
+/* Le logo : un simple contour, comme un repère gravé */
 .logo {
   justify-self: start;
-  flex: none; padding: 10px 20px; border-radius: var(--rayon-petit);
-  background: var(--citron); color: var(--encre);
-  font-weight: 800; letter-spacing: .06em;
+  flex: none; padding: 9px 18px; border: 1.5px solid var(--pervenche); border-radius: var(--rayon-petit);
+  color: var(--pervenche);
+  font-size: 19px; font-weight: 700; letter-spacing: .04em; line-height: 1.3;
 }
-/* Les onglets, sur un voile blanc translucide posé sur le violet */
 .nav-pilules {
-  display: flex; align-items: center; gap: 4px; min-width: 0;
-  padding: 5px; border-radius: var(--rayon-petit);
-  background: rgba(255, 255, 255, .14);
+  display: flex; align-items: center; gap: 2px; min-width: 0;
+  padding: 4px; border: 1px solid var(--filet); border-radius: 8px;
+  background: var(--surface);
   overflow-x: auto; scrollbar-width: none;
 }
 .nav-pilules::-webkit-scrollbar { display: none; }
 .pilule {
-  flex: none; padding: 9px 20px; border-radius: 6px;
-  font-size: 16px; font-weight: 600; color: var(--blanc);
+  flex: none; padding: 11px 24px; border-radius: 5px;
+  font-size: 17px; font-weight: 500; color: var(--gris);
   text-decoration: none; white-space: nowrap;
-  transition: background-color .15s;
+  transition: color .15s;
 }
-.pilule:hover { background: rgba(255, 255, 255, .16); }
-.pilule--active, .pilule--active:hover { background: var(--cobalt); color: var(--blanc); }
+.pilule:hover { color: var(--pervenche); }
+.pilule--active, .pilule--active:hover { background: var(--velours); color: var(--blanc); }
 
 /* Le bouton « Menu » : caché tant que les onglets tiennent en ligne */
 .menu-bouton {
   display: none; align-items: center; gap: 8px;
-  padding: 10px 18px; border: none; border-radius: var(--rayon-petit);
-  background: rgba(255, 255, 255, .14); color: var(--blanc);
+  padding: 10px 18px; border: 1px solid var(--filet); border-radius: var(--rayon-petit);
+  background: var(--surface); color: var(--pervenche);
   font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
 }
 .menu-bouton::after { content: "▾"; font-size: 12px; transition: transform .15s; }
-.menu-bouton[aria-expanded="true"] { background: var(--cobalt); }
+.menu-bouton[aria-expanded="true"] { background: var(--velours); border-color: var(--velours); color: var(--blanc); }
 .menu-bouton[aria-expanded="true"]::after { transform: rotate(180deg); }
-/* Sur le violet, l'anneau de focus est clair pour rester visible */
-.menu-bouton:focus-visible, .pilule:focus-visible { outline: 2.5px solid var(--lavande-claire); outline-offset: 2px; }
+.menu-bouton:focus-visible, .pilule:focus-visible { outline: 2px solid var(--pervenche); outline-offset: 2px; }
 
 /* Repliée : le logo à gauche, le bouton à droite, et les onglets en liste
    déroulante sous le bouton, par-dessus la page. */
@@ -141,275 +125,312 @@ body {
 .nav--replie .menu-bouton { display: inline-flex; }
 .nav--replie .nav-pilules {
   display: none; position: absolute; top: calc(100% + 6px); right: 0;
-  flex-direction: column; align-items: stretch; gap: 4px;
+  flex-direction: column; align-items: stretch; gap: 2px;
   min-width: 210px; padding: 6px; overflow: visible;
-  background: var(--violet-nuit); box-shadow: 0 12px 28px rgba(4, 6, 7, .28);
+  border-color: var(--velours);
 }
 .nav--replie.nav--ouvert .nav-pilules { display: flex; }
-.nav--replie .pilule { padding: 12px 16px; font-size: 15px; }
+.nav--replie .pilule { padding: 12px 16px; font-size: 16px; }
 
+/* Le surtitre en mono magenta, le titre en serif fin : c'est lui qui donne le ton */
 .accueil-sur {
   margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .18em;
-  text-transform: uppercase; color: var(--lavande-claire);
+  text-transform: uppercase; color: var(--magenta);
 }
-/* Le titre en capitales grasses et serrées : c'est lui qui donne le ton */
 .accueil h1 {
-  margin: 4px 0 0;
-  font-size: clamp(26px, min(4.4vw, 6.2vh), 46px); font-weight: 800; line-height: 1.02;
-  letter-spacing: -.02em; text-transform: uppercase; color: var(--blanc);
+  margin: 8px 0 0;
+  font-size: clamp(30px, min(4.6vw, 7vh), 62px); font-weight: 800; line-height: 1;
+  letter-spacing: -.02em; text-transform: uppercase; color: var(--pervenche);
 }
 
+/* La pastille de plage : un contour vert, pas un aplat */
 .pastille {
-  display: inline-block; padding: 7px 15px; border-radius: 999px;
-  font-size: 15px; font-weight: 700; white-space: nowrap;
+  display: inline-block; padding: 7px 12px; border-radius: 4px;
+  font-size: 14px; font-weight: 700; white-space: nowrap;
 }
-.pastille--clair { background: var(--lavande-pale); color: var(--encre); }
+.pastille--clair { border: 1px solid var(--vert); color: var(--vert-texte); }
 
 .tendance {
-  margin: 0; padding: 7px 14px; border-radius: 999px;
-  font-size: 15px; font-weight: 700; white-space: nowrap;
-  background: var(--lavande-pale); color: var(--encre);
+  margin: 0; font-size: 15px; font-weight: 700; white-space: nowrap;
+  color: var(--magenta);
 }
+
 /* ============================================================
-   La mosaïque de fenêtres
+   Le contenu
    ============================================================ */
 
-/* Le contenu remplit toute la hauteur restante de l'écran, sans la dépasser */
+/* Le contenu remplit toute la hauteur restante de l'écran */
 .grille-cartes { flex: 1; display: flex; flex-direction: column; }
 .onglet { flex: 1; display: flex; flex-direction: column; }
 .onglet > .bloc, .onglet > .c, .onglet > .donnees, .onglet > .grille { flex: 1; }
 .bloc > .c { flex: 1; }
 
-/* Les trois onglets de la page : un seul visible à la fois */
 .onglet[hidden] { display: none; }
-/* Les fiches des plants commencent sous les pots du décor, comme sur la maquette */
-.onglet--plantes { margin-top: 0; }
 
-/* Les bascules au-dessus des cartes : des boutons séparés, posés sur le fond.
-   Le bouton choisi passe en encre pleine. */
-.bloc { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.bascule { display: flex; align-self: flex-start; flex-wrap: wrap; gap: 6px; max-width: 100%; }
+/* Les bascules au-dessus des panneaux, en intercalaires : l'onglet choisi
+   est rattaché au panneau, l'autre n'est que du texte. */
+.bloc { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+.bascule { display: flex; align-self: flex-start; align-items: flex-end; max-width: 100%; }
 .bascule-bouton {
-  padding: 9px 20px; border: 1.5px solid var(--trait-fort); border-radius: 999px;
-  background: var(--blanc); color: var(--encre);
-  font: inherit; font-size: clamp(15px, 1.6vw, 17px); font-weight: 700;
+  position: relative;
+  padding: 15px 26px 14px; border: 1px solid transparent; border-bottom: none;
+  border-radius: 10px 10px 0 0;
+  background: none; color: var(--gris);
+  font: inherit; font-size: clamp(16px, 1.5vw, 20px); font-weight: 500;
   white-space: nowrap; cursor: pointer;
-  transition: background-color .15s, border-color .15s, color .15s;
+  transition: color .15s;
 }
-.bascule-bouton:hover { border-color: var(--violet); }
-.bascule-bouton[aria-pressed="true"] { background: var(--encre); border-color: var(--encre); color: var(--blanc); }
-.bascule-bouton:focus-visible { outline: 2.5px solid var(--cobalt); outline-offset: 2px; }
+.bascule-bouton:hover { color: var(--pervenche); }
+.bascule-bouton[aria-pressed="true"] {
+  z-index: 2; margin-bottom: -1px; padding-bottom: 15px;
+  background: var(--surface); border-color: var(--velours);
+  color: var(--pervenche); font-weight: 700;
+}
+.bascule-bouton:focus-visible { outline: 2px solid var(--pervenche); outline-offset: -4px; }
+.bloc > .c { position: relative; z-index: 1; border-top-left-radius: 0; }
 
-/* Onglet Données : la permittivité occupe tout le premier écran, sur toute la
-   largeur ; la conductivité et les détails viennent côte à côte en dessous. */
+/* Onglet Données : la permittivité sur toute la largeur, la conductivité et
+   les détails côte à côte en dessous. */
 .donnees {
-  display: grid; gap: clamp(9px, 1.2vw, 14px); align-items: stretch;
+  display: grid; gap: clamp(14px, 1.6vw, 24px); align-items: stretch;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-areas:
     "permittivite permittivite"
     "conductivite details";
 }
-/* --haut-entete est mesurée par dashboard.js : là où commence le contenu,
-   sous le menu et le titre. La fiche s'arrête pile en bas de l'écran. */
+/* --haut-entete est mesurée par dashboard.js : là où commence le contenu.
+   La permittivité occupe le premier écran, sans le déborder. */
 .c--permittivite {
   grid-area: permittivite;
-  min-height: calc(100vh - var(--haut-entete, 140px) - clamp(8px, 2vh, 22px));
-  min-height: calc(100dvh - var(--haut-entete, 140px) - clamp(8px, 2vh, 22px));
+  min-height: min(620px, calc(100vh - var(--haut-entete, 220px) - clamp(14px, 3vh, 44px)));
 }
-/* La colonne de droite commence plus bas, comme sur la maquette : la plante
-   en pot du décor occupe le haut, et la bascule viendrait se poser dessus. */
-.donnees-cond { grid-area: conductivite; margin-top: 0; }
-/* Les détails gardent leur hauteur naturelle : pas de blanc sous l'accordéon */
+.donnees-cond { grid-area: conductivite; }
 .c--details { grid-area: details; align-self: start; }
 
-/* --- la carte : blanche, un trait fin, une ombre douce teintée de violet --- */
+/* --- le panneau : à peine plus clair que la page, un filet prune --- */
 .c {
   display: flex; flex-direction: column;
-  border: 1px solid var(--trait); border-radius: var(--rayon);
-  background: var(--blanc); box-shadow: var(--ombre);
+  border: 1px solid var(--velours); border-radius: var(--rayon);
+  background: var(--surface);
   min-width: 0;
 }
 
 .c-entete {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; padding: clamp(12px, 1.6vh, 16px) clamp(13px, 1.5vw, 18px) 0;
+  gap: 10px; padding: clamp(18px, 2.6vh, 28px) clamp(18px, 2.4vw, 44px) 0;
 }
-.c-titres { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-/* Les titres de cartes en petites capitales espacées */
+.c-titres { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
 .c-titre {
-  margin: 0; font-size: 13px; font-weight: 800; color: var(--violet);
+  margin: 0; font-size: 12px; font-weight: 700; color: var(--gris);
   letter-spacing: .12em; text-transform: uppercase; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis;
 }
 .c-note {
-  font-size: 14.5px; color: var(--encre-doux);
+  font-size: 14.5px; color: var(--gris);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
 .c-contenu {
   display: flex; flex-direction: column; flex: 1; min-width: 0;
-  padding: clamp(13px, 1.5vw, 18px);
-  color: var(--encre);
+  padding: clamp(18px, 3.6vh, 40px) clamp(18px, 2.4vw, 44px) clamp(18px, 3.2vh, 36px);
+  color: var(--pervenche);
 }
-/* Le texte secondaire reste à 6,8:1 : la hiérarchie se fait à la taille et à
-   la graisse, jamais en baissant le contraste jusqu'à l'illisible. */
-.c-contenu .discret { font-size: 14.5px; color: var(--encre-doux); }
+.c-contenu .discret { font-size: 14.5px; color: var(--gris); }
 
 .message {
   margin: 0; padding: 14px 18px; border-radius: var(--rayon);
-  border: 1px solid var(--trait); background: var(--blanc); color: var(--encre); font-weight: 600;
+  border: 1px solid var(--velours); background: var(--surface); color: var(--pervenche); font-weight: 500;
 }
 .hors-ligne {
-  background: var(--dry-pale); color: var(--encre);
-  border-left: 5px solid var(--dry-trait); border-radius: 0; margin-bottom: 12px;
+  border-left: 4px solid var(--magenta); border-radius: 0 var(--rayon) var(--rayon) 0; margin-bottom: 12px;
 }
 
-/* ---------- La grande fenêtre « Notre zone » ---------- */
+/* ---------- Le grand panneau du Dashboard ---------- */
 
-/* À gauche le verdict, à droite l'humidité à voir de trois façons. */
+/* À gauche le verdict, à droite la mesure sur 24 h, séparés par un filet */
 .zone-haut {
-  display: grid; gap: clamp(14px, 2vw, 26px); flex: 1;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+  display: grid; flex: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr);
 }
 .zone-resume { display: flex; flex-direction: column; min-width: 0; }
+.c--mesure .zone-resume { padding-right: clamp(20px, 3.4vw, 56px); }
 
-.verdict-valeur {
-  margin: 0; font-size: clamp(34px, min(4.6vw, 7vh), 58px); font-weight: 600; line-height: 1;
-  letter-spacing: -.035em; font-variant-numeric: tabular-nums; color: var(--violet);
+/* Le nom de la mesure en surtitre mono, le chiffre en serif fin */
+.verdict-mesure {
+  margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--gris);
 }
-.verdict-mesure { margin: 6px 0 0; font-size: 16px; color: var(--encre-doux); }
-/* Le verdict est une pastille de la couleur de l'état. Chaque état fournit
-   la couleur de texte qui lui va : encre sur le citron et le bleu ciel,
-   blanc sur l'orange. 5,2:1 au minimum, quel que soit l'état. */
+.verdict-valeur {
+  margin: 14px 0 0; font-weight: 600;
+  font-size: clamp(60px, min(6.6vw, 12vh), 124px); line-height: 1;
+  letter-spacing: -.045em; font-variant-numeric: tabular-nums; color: var(--blanc);
+  white-space: nowrap;
+}
+.verdict-unite { margin-left: .14em; font-size: .36em; font-weight: 500; letter-spacing: 0; color: var(--gris); }
+/* Le verdict : un aplat net de la couleur de l'état */
 .verdict-titre {
   display: inline-flex; align-items: center; align-self: flex-start;
-  margin: clamp(10px, 2vh, 20px) 0 0; padding: 9px 16px; border-radius: 999px;
-  font-size: 18px; font-weight: 700;
+  margin: clamp(16px, 2.6vh, 26px) 0 0; padding: 8px 13px; border-radius: 3px;
+  font-size: 17px; font-weight: 700;
   background: var(--etat); color: var(--etat-texte);
 }
-.verdict-phrase { margin: 8px 0 0; font-size: 17px; color: var(--encre); }
-/* Poussée en bas de la colonne : la date d'un relevé se lit en dernier */
+.verdict-phrase { margin: 16px 0 0; max-width: 26em; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.5; color: var(--pervenche); }
+
+/* Plage, variation, dernier relevé : une liste à filets, poussée vers le bas */
+.resume-liste { margin: auto 0 0; padding-top: 28px; }
+.resume-liste div {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  padding: 14px 0; border-bottom: 1px solid var(--filet);
+}
+.resume-liste div:first-child { border-top: 1px solid var(--filet); }
+.resume-liste dt { font-size: 16px; color: var(--gris); }
+.resume-liste dd { margin: 0; font-size: 17px; font-weight: 700; color: var(--pervenche); text-align: right; }
+.resume-liste .resume-tendance dd { color: var(--magenta); }
+
+/* « Relevé il y a 1 min », en mono, avec un point vert : la sonde répond */
 .verdict-quand {
   display: block; margin-top: auto; padding-top: 16px;
-  font-size: 14.5px; color: var(--encre-doux);
+  font-size: 14px; color: var(--gris);
 }
+.verdict-quand::before {
+  content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 9px;
+  border-radius: 50%; background: var(--vert-clair); vertical-align: 1px;
+}
+.resume-liste + .verdict-quand { margin-top: 0; padding-top: 18px; }
 
-/* --- une mesure, trois lectures --- */
-.vue { display: flex; flex-direction: column; min-width: 0; min-height: clamp(170px, 30vh, 250px); }
+/* --- une mesure, deux lectures --- */
+.vue { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: clamp(240px, 40vh, 520px); }
+.c--mesure .vue { padding-left: clamp(20px, 3.4vw, 56px); border-left: 1px solid var(--filet); }
 .vue-tete {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+  gap: 12px 26px; flex-wrap: wrap;
 }
+.vue-titre { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: .01em; color: var(--pervenche); }
+.vue-titre span { margin-left: 10px; font-size: 15px; font-weight: 400; color: var(--gris); }
+.vue-reglages { display: flex; align-items: center; gap: 12px 26px; flex-wrap: wrap; }
 .vue-choix {
-  display: flex; gap: 4px; padding: 4px;
-  border-radius: var(--rayon-petit); background: var(--papier);
+  display: flex; border: 1px solid var(--filet); border-radius: var(--rayon-petit); overflow: hidden;
 }
 .vue-bouton {
-  padding: 9px 15px; border: none; border-radius: 5px;
-  background: none; color: var(--encre-doux);
-  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+  padding: 8px 16px; border: none; border-radius: 0;
+  background: none; color: var(--gris);
+  font: inherit; font-size: 15px; font-weight: 500; cursor: pointer;
+  transition: background-color .15s, color .15s;
 }
-.vue-bouton:hover { color: var(--encre); }
-/* La vue affichée : un aplat plein, pour qu'elle se distingue des deux autres
-   autrement que par une nuance de gris. */
-.vue-bouton[aria-pressed="true"] { background: var(--violet); color: var(--blanc); }
-.vue-bouton { transition: background-color .15s, color .15s; }
-.vue-bouton:focus-visible { outline: 2.5px solid var(--encre); outline-offset: 2px; }
-.vue-corps { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.vue-pied { margin: 14px 0 0; }
+.vue-bouton:hover { color: var(--pervenche); }
+.vue-bouton[aria-pressed="true"] { background: var(--pervenche); color: var(--fond); font-weight: 700; }
+.vue-bouton:focus-visible { outline: 2px solid var(--pervenche); outline-offset: -2px; }
+.vue-corps { display: flex; flex-direction: column; flex: 1; min-height: 0; margin-top: 8px; }
+/* La pastille de plage, en bas à droite, sur la même ligne que la légende */
+.vue-pied { position: absolute; right: 0; bottom: 0; margin: 0; }
 
-/* ---------- Fenêtre des barres ---------- */
+/* ---------- Les barres des 24 heures ---------- */
 
-.barres { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 100px; }
-.barres-piste { position: relative; flex: 1; min-height: 70px; }
-/* La plage correcte, dessinée derrière les barres */
+.barres { display: flex; flex-direction: column; flex: 1; min-height: 150px; }
+/* Les marges laissent la place des valeurs de l'axe (à gauche) et des
+   bornes de la plage (à droite) */
+.barres-piste { position: relative; flex: 1; min-height: 110px; margin: 52px 54px 0 34px; }
+
+/* La grille : un filet par graduation */
+.barres-grille { position: absolute; inset: 0; }
+.grille-ligne { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--filet); }
+.grille-valeur {
+  position: absolute; right: calc(100% + 12px); top: -9px;
+  font-size: 13px; line-height: 1; color: var(--gris);
+  font-variant-numeric: tabular-nums;
+}
+
+/* La plage correcte : deux pointillés verts, posés par-dessus les barres */
 .barres-bande {
-  position: absolute; left: 0; right: 0; border-radius: 4px;
-  background: var(--etat-pale);
-  border-top: 1.5px solid var(--etat-trait);
-  border-bottom: 1.5px solid var(--etat-trait);
+  position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none;
+  border-top: 1.5px dashed var(--vert-clair);
+  border-bottom: 1.5px dashed var(--vert-clair);
 }
+.bande-borne {
+  position: absolute; left: calc(100% + 12px);
+  font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; color: var(--vert-clair);
+}
+.bande-borne--haut { top: -8px; }
+.bande-borne--bas { bottom: -8px; }
+
 .barres-rangee {
   position: absolute; inset: 0;
-  display: flex; align-items: flex-end; gap: clamp(2px, .6vw, 6px);
+  display: flex; align-items: flex-end; gap: clamp(2px, .55vw, 10px);
 }
-/* Chaque barre est un bouton : on remet à zéro l'apparence que le navigateur
-   donne aux boutons, et la zone sensible prend toute la hauteur de la colonne.
-   Viser un bâton de 12 px de large au doigt serait autrement intenable. */
+/* Chaque barre est un bouton qui prend toute la hauteur de la colonne :
+   viser un bâton de 12 px de large au doigt serait autrement intenable. */
 .barre {
   position: relative; flex: 1; height: 100%; min-width: 0;
   display: flex; align-items: flex-end; justify-content: center;
   padding: 0; border: none; background: none; font: inherit; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.barre:focus-visible { outline: 2.5px solid var(--encre); outline-offset: 2px; border-radius: 4px; }
-.barre-trait { width: 100%; border-radius: 3px; background: var(--gris-barre); }
-.barre:hover .barre-trait { background: var(--encre-doux); }
-/* La barre choisie et sa bulle prennent le cobalt de la sélection, comme
-   l'onglet actif. Au chargement c'est la dernière mesure : celle qu'on vient lire. */
-.barre[data-choisi="oui"] .barre-trait { background: var(--cobalt); }
-.barre-trait { transition: background-color .15s; }
+.barre:focus-visible { outline: 2px solid var(--pervenche); outline-offset: 2px; border-radius: 2px; }
+.barre-trait { position: relative; width: 100%; border-radius: 2px 2px 0 0; background: var(--velours); transition: background-color .15s; }
+.barre:hover .barre-trait { background: var(--velours-clair); }
+/* La barre choisie passe au vert. Au chargement c'est la dernière mesure. */
+.barre[data-choisi="oui"] .barre-trait { background: var(--vert); }
+/* Le trait fin qui relie la barre à son étiquette */
+.barre[data-choisi="oui"] .barre-trait::before {
+  content: ""; position: absolute; left: 50%; bottom: calc(100% + 4px);
+  width: 1px; height: 26px; background: var(--pervenche);
+}
 .barre-bulle {
-  /* « bottom » est posé par le JS, juste au-dessus du sommet de la barre */
-  position: absolute; left: 50%; transform: translateX(-50%);
-  padding: 4px 9px; border-radius: 5px;
-  background: var(--cobalt); color: var(--blanc);
-  font-size: 11.5px; font-weight: 700; white-space: nowrap;
+  /* « bottom » est posé par le JS, au-dessus du trait */
+  position: absolute; left: 50%; z-index: 2; transform: translateX(-50%);
+  padding: 5px 10px; border-radius: 3px;
+  background: var(--pervenche); color: var(--fond);
+  font-size: 14px; font-weight: 700; white-space: nowrap;
   display: none;
 }
 .barre[data-choisi="oui"] .barre-bulle { display: block; }
-/* Aux deux bouts, la bulle se range à l'intérieur au lieu de déborder */
+/* Aux deux bouts, l'étiquette se range à l'intérieur au lieu de déborder */
 .barre:first-child .barre-bulle { left: 0; transform: none; }
 .barre:last-child .barre-bulle { left: auto; right: 0; transform: none; }
 .barres-axe {
-  display: flex; gap: clamp(2px, .6vw, 6px);
-  font-size: 13.5px; color: var(--encre-doux);
+  display: flex; gap: clamp(2px, .55vw, 10px); margin: 12px 54px 0 34px;
+  font-size: 13px; color: var(--gris); font-variant-numeric: tabular-nums;
 }
 .barres-axe span { flex: 1; text-align: center; white-space: nowrap; }
-/* La mesure choisie, en toutes lettres sous le graphique */
+/* La mesure choisie, en toutes lettres, en légende sous le graphique */
 .barres-detail {
-  margin: 10px 0 0; text-align: center;
-  font-size: 17px; font-weight: 600; color: var(--encre);
+  margin: 22px 0 0; padding: 18px 190px 0 0; border-top: 1px solid var(--filet);
+  font-size: 17px; font-weight: 500; color: var(--pervenche);
 }
 
 /* ---------- La réglette de la plage ---------- */
-/* L'ancienne bande du bandeau, reprise ici en grand : toute l'échelle de la
-   sonde sur une ligne, la plage correcte en hachures, le curseur sur la mesure.
-   Même échelle que les barres et l'anneau — c'est toujours hautEchelle(). */
+/* Toute l'échelle de la sonde sur une ligne, la plage correcte en hachures
+   fines, le curseur sur la mesure. */
 .plage {
   display: flex; flex-direction: column; justify-content: center;
-  flex: 1; gap: 10px; padding-top: 28px; /* la place de la bulle */
+  flex: 1; gap: 12px; padding-top: 34px; padding-bottom: 56px;
 }
 .plage-piste {
-  position: relative; height: clamp(64px, 14vh, 140px); border-radius: 8px;
-  background: var(--blanc); border: 1.5px solid var(--trait-fort);
+  position: relative; height: clamp(64px, 14vh, 140px); border-radius: var(--rayon-petit);
+  border: 1px solid var(--filet);
 }
-/* Les hachures plutôt qu'un aplat : la zone correcte reste lisible sous le
-   curseur, et on ne la confond pas avec une barre de remplissage. */
 .plage-bonne {
   position: absolute; top: 0; bottom: 0;
-  background: repeating-linear-gradient(
-    -45deg, transparent 0 7px, var(--etat-trait) 7px 11px);
+  border-left: 1.5px dashed var(--vert-clair); border-right: 1.5px dashed var(--vert-clair);
+  background: repeating-linear-gradient(-45deg, transparent 0 9px, var(--etat-trait) 9px 10.5px);
 }
 .plage-curseur {
-  position: absolute; top: -6px; bottom: -6px; width: 5px; margin-left: -2.5px;
-  border-radius: 3px; background: var(--encre);
+  position: absolute; top: -8px; bottom: -8px; width: 3px; margin-left: -1.5px;
+  border-radius: 2px; background: var(--pervenche);
 }
-/* Posée au-dessus du curseur, comme la bulle du dernier bâton des barres */
-.plage-bulle { bottom: calc(100% + 12px); display: block; font-size: 14px; padding: 5px 11px; }
+.plage-bulle { bottom: calc(100% + 14px); display: block; font-size: 14px; padding: 5px 11px; }
 .plage-echelle {
   display: flex; justify-content: space-between;
-  font-size: 14px; color: var(--encre-doux); font-variant-numeric: tabular-nums;
+  font-size: 13px; color: var(--gris); font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Fenêtre de l'anneau ---------- */
+/* ---------- L'anneau ---------- */
 
-/* L'anneau est l'une des trois vues : il se centre dans la zone de vue. */
 .cadran { position: relative; margin: auto; width: 100%; max-width: 210px; }
 .anneau { display: block; width: 100%; height: auto; transform: rotate(-90deg); }
-.anneau-piste { fill: none; stroke: var(--trait-fort); stroke-width: 13; }
-.anneau-arc { fill: none; stroke: var(--etat-trait); stroke-width: 13; stroke-linecap: butt; }
-.anneau-graduations line { stroke: var(--trait-fort); stroke-width: 2; }
+.anneau-piste { fill: none; stroke: var(--filet); stroke-width: 10; }
+.anneau-arc { fill: none; stroke: var(--etat-trait); stroke-width: 10; stroke-linecap: butt; }
+.anneau-graduations line { stroke: var(--filet); stroke-width: 1.5; }
 .anneau-graduations line.atteinte { stroke: var(--etat-trait); }
 .cadran-centre {
   position: absolute; inset: 0;
@@ -417,17 +438,14 @@ body {
   text-align: center; padding: 0 16px;
 }
 .cadran-centre strong {
-  /* le chiffre en violet, comme les autres gros chiffres */
-  font-size: clamp(25px, 3.1vw, 34px); font-weight: 600; line-height: 1;
-  letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--violet);
+  font-weight: 600;
+  font-size: clamp(25px, 3.1vw, 34px); line-height: 1;
+  letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--blanc);
 }
-.cadran-centre span { margin-top: 5px; font-size: 14px; color: var(--encre-doux); }
-
+.cadran-centre span { margin-top: 6px; font-size: 14px; color: var(--gris); }
 
 /* ---------- La permittivité ---------- */
 
-/* Sur toute la largeur : le verdict à gauche, la réglette en grand à droite,
-   les trois infos en tuiles sous la réglette, la date en pied de fiche. */
 .c--permittivite .c-contenu {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
@@ -436,46 +454,42 @@ body {
     "haut  plage"
     "haut  infos"
     "pied  pied";
-  gap: clamp(14px, 2.5vh, 28px) clamp(20px, 3vw, 48px);
-  padding: clamp(16px, 3vh, 32px) clamp(16px, 2.5vw, 36px);
+  padding-top: clamp(4px, 1vh, 12px);
+  gap: clamp(16px, 2.8vh, 30px) clamp(24px, 3.4vw, 56px);
 }
 .perm-haut {
   grid-area: haut;
-  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
   gap: 14px; min-width: 0;
 }
-.c--permittivite .verdict-valeur { font-size: clamp(48px, 10vh, 104px); }
-.c--permittivite .verdict-mesure { font-size: clamp(16px, 2.3vh, 18px); }
-.c--permittivite .verdict-titre { font-size: clamp(18px, 2.6vh, 24px); }
-.c--permittivite .verdict-phrase { font-size: clamp(17px, 2.4vh, 20px); }
-.c--permittivite .plage { grid-area: plage; padding-top: 34px; }
+.c--permittivite .verdict-valeur { font-size: clamp(56px, 11vh, 120px); }
+.c--permittivite .plage { grid-area: plage; padding-bottom: 0; }
 .c--permittivite .plage-piste { height: clamp(46px, 10vh, 96px); }
-.c--permittivite .plage-echelle { font-size: 15.5px; }
-/* Chaque couple dt/dd forme une tuile : le dt en haut, le dd en bas */
+/* Chaque couple dt/dd forme une tuile au contour fin */
 .perm-infos {
   grid-area: infos;
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto; gap: 0 10px; margin: 0;
+  grid-template-rows: auto auto; gap: 0 12px; margin: 0;
 }
 .perm-infos dt {
-  padding: 12px 14px 3px; border-radius: 8px 8px 0 0;
-  background: var(--papier); color: var(--encre-doux); font-size: 15px;
+  padding: 14px 16px 4px; border: 1px solid var(--filet); border-bottom: none;
+  border-radius: var(--rayon-petit) var(--rayon-petit) 0 0;
+  color: var(--gris); font-size: 14.5px;
 }
 .perm-infos dd {
-  margin: 0; padding: 0 14px 12px; border-radius: 0 0 8px 8px;
-  background: var(--papier); font-weight: 600; color: var(--encre);
-  font-size: clamp(17px, 2.5vh, 20px);
+  margin: 0; padding: 0 16px 14px; border: 1px solid var(--filet); border-top: none;
+  border-radius: 0 0 var(--rayon-petit) var(--rayon-petit);
+  font-weight: 700; color: var(--pervenche); font-size: clamp(16px, 2.2vh, 19px);
 }
 .perm-pied {
   grid-area: pied;
   display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-  padding-top: clamp(10px, 1.8vh, 16px); border-top: 1.5px solid var(--trait);
+  padding-top: clamp(12px, 2vh, 18px); border-top: 1px solid var(--filet);
 }
 .perm-pied .verdict-quand { margin: 0; padding: 0; }
 
 /* ---------- Les conductivités ---------- */
 
-/* Les textes à gauche, l'anneau en grand à droite, centré en hauteur */
 .c--conductivite .c-contenu {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
@@ -487,88 +501,79 @@ body {
     "quand  cadran"
     ".      cadran";
   column-gap: clamp(16px, 2.5vw, 36px);
-  padding: clamp(16px, 2.5vh, 28px) clamp(16px, 2vw, 28px);
 }
-/* L'anneau sert de conteneur : le texte du centre grandit avec lui (unités cqi)
-   et reste à l'intérieur des graduations, qui commencent à 62 % du diamètre. */
 .c--conductivite .cadran {
   grid-area: cadran; align-self: center;
-  width: 100%; max-width: 320px; margin: 0 auto;
+  width: 100%; max-width: 300px; margin: 0 auto;
   container-type: inline-size;
 }
-.c--conductivite .cadran-centre { padding: 0 22%; }
-.c--conductivite .cadran-centre strong { font-size: clamp(18px, 9cqi, 32px); }
+.c--conductivite .cadran-centre { padding: 0 24%; }
+.c--conductivite .cadran-centre strong { font-size: clamp(16px, 8cqi, 28px); }
 .c--conductivite .cadran-centre span { font-size: clamp(9px, 4.2cqi, 13px); line-height: 1.3; text-wrap: balance; }
 .c--conductivite .zone-resume { grid-area: resume; align-items: flex-start; }
 .c--conductivite .verdict-titre { margin-top: 0; }
-.c--conductivite .cond-pied { grid-area: pied; margin-top: 14px; }
-.c--conductivite .verdict-quand { grid-area: quand; margin: 0; padding-top: 14px; }
-.cond-pied { display: flex; gap: 8px; flex-wrap: wrap; }
+.c--conductivite .cond-pied { grid-area: pied; margin-top: 16px; }
+.c--conductivite .verdict-quand { grid-area: quand; margin: 0; padding-top: 16px; }
+.cond-pied { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; }
 
-/* ---------- Fenêtre des détails (accordéon) ---------- */
+/* ---------- Les détails (accordéon) ---------- */
 
-.c--details .c-contenu { padding-top: 4px; padding-bottom: 4px; }
-.pli { border-bottom: 1.5px solid var(--trait); }
+.c--details .c-contenu { padding-top: 8px; padding-bottom: 8px; }
+.pli { border-bottom: 1px solid var(--filet); }
 .pli:last-child { border-bottom: none; }
 .pli summary {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 12px 0; cursor: pointer; list-style: none;
-  font-size: 16.5px; font-weight: 700; color: var(--encre);
+  padding: 14px 0; cursor: pointer; list-style: none;
+  font-size: 16.5px; font-weight: 700; color: var(--pervenche);
 }
 .pli summary::-webkit-details-marker { display: none; }
-.pli-chevron { color: var(--encre-doux); font-size: 15px; line-height: 1; }
+.pli summary:focus-visible { outline: 2px solid var(--pervenche); outline-offset: 2px; }
+.pli-chevron { color: var(--gris); font-size: 15px; line-height: 1; }
 .pli[open] .pli-chevron { transform: rotate(180deg); }
 .pli-liste {
-  display: grid; grid-template-columns: auto 1fr; gap: 5px 14px;
-  margin: 0 0 12px; font-size: 16px;
+  display: grid; grid-template-columns: auto 1fr; gap: 6px 14px;
+  margin: 0 0 14px; font-size: 16px;
 }
-.pli-liste dt { color: var(--encre-doux); }
-.pli-liste dd { margin: 0; text-align: right; font-weight: 600; color: var(--encre); overflow-wrap: anywhere; }
+.pli-liste dt { color: var(--gris); }
+.pli-liste dd { margin: 0; text-align: right; font-weight: 500; color: var(--pervenche); overflow-wrap: anywhere; }
 
-/* ---------- Fenêtre des plants ---------- */
+/* ---------- Les fiches des plants ---------- */
 
 .grille {
-  display: grid; gap: clamp(7px, .9vw, 11px); flex: 1;
+  display: grid; gap: clamp(10px, 1.2vw, 18px); flex: 1;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
 }
-/* Chaque plant a sa couleur vive. L'ordre suit les illustrations, dessinées
-   pour un fond sombre : le ciste aux fleurs roses sur le cobalt, l'euphorbe
-   jaune-vert sur le violet (sur le citron, elle disparaîtrait), la scabieuse
-   lavande sur le citron. Chaque fond fournit ses deux couleurs de texte. */
+/* Toutes les fiches sur le même fond : c'est le dessin qui les distingue */
 .carte {
-  --carte-fond: var(--violet); --carte-texte: var(--blanc); --carte-doux: var(--lavande-claire);
   position: relative; overflow: hidden;
-  padding: 13px 15px; border-radius: var(--rayon);
-  background: var(--carte-fond); color: var(--carte-texte);
-  box-shadow: var(--ombre);
+  padding: 14px 16px; border: 1px solid var(--velours); border-radius: var(--rayon);
+  background: var(--surface); color: var(--pervenche);
 }
-.grille > .carte:nth-child(3n+1) { --carte-fond: var(--cobalt); --carte-texte: var(--blanc); --carte-doux: var(--blanc); }
-.grille > .carte:nth-child(3n+3) { --carte-fond: var(--citron); --carte-texte: var(--encre); --carte-doux: #1f0726; }
-.carte-nom { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; text-transform: uppercase; }
-.carte-espece { margin: 3px 0 0; font-size: 12.5px; font-weight: 700; color: var(--carte-texte); }
-.carte-latin { margin: 1px 0 0; font-size: 12px; font-style: italic; color: var(--carte-doux); }
-.carte-lieu { margin: 9px 0 0; font-size: 12px; color: var(--carte-texte); }
+.carte-nom {
+  margin: 0; font-weight: 800; text-transform: uppercase;
+  font-size: 18px; line-height: 1.05; letter-spacing: -.01em; color: var(--blanc);
+}
+.carte-espece { margin: 6px 0 0; font-size: 13px; font-weight: 700; color: var(--pervenche); }
+.carte-latin { margin: 1px 0 0; font-style: italic; font-size: 13px; color: var(--gris); }
+.carte-lieu { margin: 10px 0 0; font-size: 12.5px; color: var(--gris); }
 .carte-code {
-  margin: 6px 0 0; font-size: 10px; letter-spacing: .08em;
-  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  color: var(--carte-doux);
+  margin: 6px 0 0; font-family: var(--code); font-size: 11px; letter-spacing: .08em;
+  color: var(--magenta);
 }
 
-/* Onglet Plantes : les fiches remplissent la hauteur, le texte grandit avec,
-   et la parcelle se range en bas de la fiche */
-.onglet--plantes .carte { display: flex; flex-direction: column; padding: clamp(13px, 3vh, 28px) clamp(15px, 2vw, 26px); }
-.onglet--plantes .carte-nom { font-size: clamp(16px, 3.6vh, 32px); }
-.onglet--plantes .carte-espece { font-size: clamp(12.5px, 2.2vh, 18px); }
-.onglet--plantes .carte-latin { font-size: clamp(12px, 2vh, 16px); }
-.onglet--plantes .carte-lieu { margin-top: auto; padding-top: 12px; font-size: clamp(12px, 2.2vh, 17px); }
-.onglet--plantes .carte-code { font-size: clamp(10px, 1.6vh, 13px); }
-/* L'illustration prend toute la place libre entre le nom latin et la parcelle,
-   sans jamais se déformer : elle se pose en bas, centrée. */
-.grille--plantes { gap: clamp(10px, 1.2vw, 16px); }
-/* min-height à 0 : le dessin rétrécit autant qu'il faut pour que la page
-   tienne dans l'écran, sans jamais faire apparaître de défilement. */
+/* Onglet Plantes : les fiches remplissent la hauteur, le texte grandit avec */
+.onglet--plantes .carte { display: flex; flex-direction: column; padding: clamp(16px, 3.4vh, 34px) clamp(16px, 2vw, 30px); }
+.onglet--plantes .carte-nom { font-size: clamp(20px, 4.2vh, 36px); }
+.onglet--plantes .carte-espece { font-size: clamp(13px, 2.2vh, 18px); margin-top: 10px; }
+.onglet--plantes .carte-latin { font-size: clamp(13px, 2.1vh, 17px); }
+.onglet--plantes .carte-lieu {
+  margin-top: auto; padding-top: 14px; border-top: 1px solid var(--filet);
+  font-size: clamp(13px, 2vh, 16px); color: var(--pervenche);
+}
+.onglet--plantes .carte-code { font-size: clamp(11px, 1.6vh, 13px); }
+.grille--plantes { gap: clamp(12px, 1.4vw, 20px); }
 .carte-illu {
-  flex: 1; min-height: 0; margin-top: 12px;
+  flex: 1; min-height: 0; margin: 16px 0;
   background: center bottom / contain no-repeat;
 }
 
@@ -576,21 +581,19 @@ body {
    Écrans plus étroits
    ============================================================ */
 
-
 @media (max-width: 960px) {
   .donnees {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "permittivite" "conductivite" "details";
   }
-  .donnees-cond { margin-top: 0; }
 }
 
-/* Le verdict passe au-dessus de la vue quand la fenêtre n'est plus assez large
-   pour les tenir côte à côte. */
+/* Le verdict passe au-dessus de la mesure sur 24 h */
 @media (max-width: 860px) {
   .zone-haut { grid-template-columns: minmax(0, 1fr); }
-  .verdict-quand { margin-top: 14px; }
-  /* La permittivité repasse sur une colonne : verdict, réglette, infos, date */
+  .c--mesure .zone-resume { padding-right: 0; }
+  .c--mesure .vue { padding-left: 0; border-left: none; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--filet); }
+  .resume-liste { margin-top: 24px; padding-top: 0; }
   .c--permittivite .c-contenu {
     grid-template-columns: minmax(0, 1fr); grid-template-rows: auto;
     grid-template-areas: "haut" "plage" "infos" "pied";
@@ -598,21 +601,21 @@ body {
 }
 
 @media (max-width: 700px) {
-  :root { --cadre: 7px; }
-  /* Sur téléphone les deux boutons de bascule se partagent la largeur */
+  /* Sur téléphone les deux intercalaires se partagent la largeur */
   .bascule { align-self: stretch; }
-  .bascule-bouton { flex: 1; padding: 10px 12px; }
+  .bascule-bouton { flex: 1; padding-left: 12px; padding-right: 12px; }
   .cadran { max-width: 230px; }
-  /* Les tuiles d'infos s'empilent au lieu de se serrer sur une ligne */
+  .vue-pied { position: static; margin-top: 14px; }
+  .barres-detail { padding-right: 0; font-size: 15.5px; }
+  .barres-piste { margin-right: 46px; margin-left: 28px; min-height: 200px; }
+  .barres-axe { margin-right: 46px; margin-left: 28px; font-size: 11.5px; }
   .perm-infos { grid-auto-flow: row; grid-template-rows: none; }
   .perm-infos dt:not(:first-child) { margin-top: 8px; }
-  /* La conductivité s'empile : l'anneau d'abord, les textes dessous */
   .c--conductivite .c-contenu {
     grid-template-columns: minmax(0, 1fr); grid-template-rows: auto;
     grid-template-areas: "cadran" "resume" "pied" "quand";
   }
-  .c--conductivite .cadran { max-width: 280px; margin-bottom: 16px; }
-  /* Sur téléphone les fiches s'empilent et la page défile : le dessin garde une taille lisible */
+  .c--conductivite .cadran { max-width: 260px; margin-bottom: 18px; }
   .carte-illu { min-height: 150px; }
 }
 
@@ -626,166 +629,231 @@ body {
 #ar { position: fixed; inset: 0; overflow: hidden; isolation: isolate; }
 #ar a-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-.mode-ar { background: var(--violet); padding: 0; }
+.mode-ar { background: var(--fond); padding: 0; }
 
-/* Posés sur l'image de la caméra : fond opaque obligatoire, sinon le texte
-   se lit sur ce que filme l'objectif, c'est-à-dire sur n'importe quoi. */
+/* Posés sur l'image de la caméra : fond opaque obligatoire */
 .retour, #statut {
   position: fixed; z-index: 5;
-  padding: 9px 15px; border-radius: 6px;
-  background: var(--violet); color: var(--blanc);
-  font-size: 14px; font-weight: 600; text-decoration: none;
+  padding: 10px 16px; border: 1px solid var(--velours); border-radius: var(--rayon-petit);
+  background: var(--fond); color: var(--pervenche);
+  font-size: 14px; font-weight: 500; text-decoration: none;
 }
 .retour { top: 12px; left: 12px; }
+.retour:focus-visible { outline: 2px solid var(--pervenche); outline-offset: 2px; }
 #statut {
   bottom: 22px; left: 50%; transform: translateX(-50%); margin: 0;
   max-width: calc(100vw - 32px); text-align: center;
 }
 #statut[hidden] { display: none; }
 
-/* La fiche d'une plante : un <dialog> en plein écran, ouvert quand on touche
-   la plante en 3D. Fond opaque : elle recouvre entièrement la caméra. */
+/* La fiche d'une plante : un <dialog> en plein écran, fond opaque */
 #panneau {
   position: fixed; inset: 0; z-index: 10;
   width: 100%; height: 100%; max-width: none; max-height: none;
   margin: 0; border: none; overflow: auto;
-  padding: max(14px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));
-  background: var(--papier); color: var(--encre);
+  padding: max(16px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom));
+  background: var(--fond); color: var(--pervenche);
+  font-family: var(--sans);
 }
-#panneau::backdrop { background: var(--violet); }
+#panneau::backdrop { background: var(--fond); }
 
 .fiche-tete {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  max-width: 640px; margin: 0 auto 10px;
+  max-width: 640px; margin: 0 auto 12px;
 }
 .fiche-tete .panneau-titre { margin: 0; min-width: 0; }
 .fiche-fermer {
-  flex: none; padding: 10px 18px; border: none; border-radius: 6px;
-  background: var(--violet); color: var(--blanc);
+  flex: none; padding: 10px 18px; border: none; border-radius: var(--rayon-petit);
+  background: var(--velours); color: var(--blanc);
   font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
 }
-.fiche-fermer:focus-visible { outline: 2.5px solid var(--encre); outline-offset: 2px; }
-.fiche-corps { display: flex; flex-direction: column; gap: 10px; max-width: 640px; margin: 0 auto; }
-/* Un plant : sa carte, et juste dessous ce que dit la fiche de son espèce */
+.fiche-fermer:focus-visible { outline: 2px solid var(--pervenche); outline-offset: 2px; }
+.fiche-corps { display: flex; flex-direction: column; gap: 12px; max-width: 640px; margin: 0 auto; }
 .fiche-plant { display: flex; flex-direction: column; gap: 6px; }
 #panneau .fiche-corps .carte { padding: 16px 18px; }
 #panneau .fiche-corps .carte-nom { font-size: 20px; }
 #panneau .fiche-corps .carte-espece { font-size: 13.5px; }
-#panneau .fiche-corps .carte-latin, #panneau .fiche-corps .carte-lieu { font-size: 12.5px; }
+#panneau .fiche-corps .carte-latin, #panneau .fiche-corps .carte-lieu { font-size: 13px; }
 .fiche-espece {
-  padding: clamp(12px, 3vw, 16px); border-radius: var(--rayon-petit); background: var(--blanc); box-shadow: var(--ombre);
+  padding: clamp(12px, 3vw, 16px); border: 1px solid var(--filet); border-radius: var(--rayon-petit);
 }
-.fiche-resume { margin: 0 0 12px; font-size: 13.5px; line-height: 1.5; color: var(--encre); }
-.fiche-espece .pli-liste { margin: 0; }
-/* Des valeurs longues (« bleu lavande, mauve, rose violacé ») : alignées à gauche */
+.fiche-resume { margin: 0 0 12px; font-size: 14px; line-height: 1.55; color: var(--pervenche); }
+.fiche-espece .pli-liste { margin: 0; font-size: 14px; }
 .fiche-espece .pli-liste dd { text-align: left; }
 
 .panneau-titre {
-  display: flex; align-items: center; gap: 8px;
-  margin: 0 2px 8px; font-size: 14px; font-weight: 700; color: var(--encre);
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 2px 8px; font-size: 14px; font-weight: 700; color: var(--pervenche);
 }
 .panneau-titre em {
-  font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: .07em;
-  text-transform: uppercase; padding: 3px 8px; border-radius: 999px;
-  background: var(--cobalt); color: var(--blanc);
+  font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; padding: 4px 8px; border-radius: 3px;
+  background: var(--vert); color: var(--blanc);
 }
-.panneau-titre[data-notre="non"] em { background: var(--violet); color: var(--blanc); }
+.panneau-titre[data-notre="non"] em { background: var(--velours); color: var(--blanc); }
 
 #panneau .sol-bloc {
-  padding: clamp(12px, 3vw, 16px); border-radius: var(--rayon-petit);
-  background: var(--blanc); box-shadow: var(--ombre);
+  padding: clamp(14px, 3vw, 18px); border: 1px solid var(--velours); border-radius: var(--rayon);
+  background: var(--surface);
 }
 #panneau .sol-haut {
   display: flex; align-items: flex-start; justify-content: space-between;
   gap: 16px; flex-wrap: wrap;
 }
-/* Même aplat que le verdict du tableau de bord */
 #panneau .sol-titre {
   display: inline-flex; align-items: center; align-self: flex-start;
-  margin: 0; padding: 8px 12px; border-radius: 999px;
-  font-size: 16px; font-weight: 700;
+  margin: 0; padding: 7px 11px; border-radius: 3px;
+  font-size: 15px; font-weight: 700;
   background: var(--etat); color: var(--etat-texte);
 }
-#panneau .sol-phrase { margin: 5px 0 0; font-size: 12.5px; color: var(--encre); }
+#panneau .sol-phrase { margin: 8px 0 0; font-size: 13px; color: var(--pervenche); }
 #panneau .sol-chiffre { text-align: right; }
 #panneau .sol-chiffre strong {
-  display: block; font-size: 30px; font-weight: 600; line-height: 1;
-  letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--violet);
+  display: block; font-size: 36px; font-weight: 600; line-height: 1;
+  letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--blanc);
 }
 #panneau .sol-chiffre span {
-  display: block; margin-top: 3px; font-size: 10px; letter-spacing: .06em;
-  text-transform: uppercase; color: var(--encre-doux);
+  display: block; margin-top: 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--gris);
 }
 
-#panneau .jauge { margin-top: 14px; }
+#panneau .jauge { margin-top: 16px; }
 #panneau .jauge-piste {
-  position: relative; height: 12px; border-radius: 4px; background: var(--trait-fort);
+  position: relative; height: 10px; border-radius: 2px; background: var(--filet);
 }
-#panneau .jauge-bonne { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--etat-trait); }
+#panneau .jauge-bonne { position: absolute; top: 0; bottom: 0; background: var(--etat-trait); }
 #panneau .jauge-curseur {
-  position: absolute; top: -4px; bottom: -4px; width: 5px; margin-left: -2.5px;
-  border-radius: 3px; background: var(--encre);
+  position: absolute; top: -5px; bottom: -5px; width: 3px; margin-left: -1.5px;
+  border-radius: 2px; background: var(--blanc);
 }
 #panneau .jauge-echelle {
   display: flex; justify-content: space-between; gap: 8px;
-  margin-top: 8px; font-size: 10.5px; color: var(--encre-doux);
+  margin-top: 8px; font-size: 11px; color: var(--gris);
   font-variant-numeric: tabular-nums;
 }
-#panneau .jauge-plage { font-weight: 700; color: var(--encre); }
+#panneau .jauge-plage { color: var(--vert-texte); }
 
 #panneau .tuiles {
-  display: grid; gap: 7px; margin-top: 13px;
+  display: grid; gap: 8px; margin-top: 14px;
   grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
 }
-#panneau .tuile { padding: 8px 10px; border-radius: 6px; background: var(--papier); }
+#panneau .tuile { padding: 9px 11px; border: 1px solid var(--filet); border-radius: var(--rayon-petit); }
 #panneau .tuile-valeur {
-  display: block; font-size: 14.5px; font-weight: 700; font-variant-numeric: tabular-nums;
-  color: var(--encre);
+  display: block; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums;
+  color: var(--pervenche);
 }
-#panneau .tuile-nom { display: block; margin-top: 2px; font-size: 10px; color: var(--encre-doux); }
+#panneau .tuile-nom { display: block; margin-top: 2px; font-size: 11px; color: var(--gris); }
 #panneau .sol-quand {
-  margin: 12px 0 0; padding-top: 10px;
-  border-top: 1.5px solid var(--trait);
-  font-size: 11px; color: var(--encre-doux);
+  margin: 14px 0 0; padding-top: 10px;
+  border-top: 1px solid var(--filet);
+  font-size: 12px; color: var(--gris);
 }
 
 #panneau .plants-titre {
   margin: 0 2px 7px; font-size: 10.5px; font-weight: 700; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--encre-doux);
+  text-transform: uppercase; color: var(--gris);
 }
 #panneau .carte { padding: 10px 12px; }
-#panneau .carte-nom { font-size: 14px; }
-#panneau .carte-espece { font-size: 11.5px; }
-#panneau .carte-latin, #panneau .carte-lieu { font-size: 10.5px; }
-/* Le code du plant (CIS-02) reste affiché : la fiche a toute la place */
+#panneau .carte-nom { font-size: 15px; }
+#panneau .carte-espece { font-size: 12px; }
+#panneau .carte-latin, #panneau .carte-lieu { font-size: 11.5px; }
 
 /* ============================================================
    Le décor végétal
    ============================================================ */
 
-/* Trois plantes posées dans le bandeau violet, à droite du titre. Elles ne
-   portent aucune information : masquées aux lecteurs d'écran côté HTML,
-   transparentes au clic, et derrière le texte. Le conteneur coupe ce qui
-   dépasse du bandeau : les suspensions semblent pendre depuis le haut.
-   Sous 860 px le titre prend toute la largeur : elles disparaissent. */
-.deco {
-  position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  overflow: hidden; border-radius: inherit;
-}
+/* Trois plantes au trait, suspendues en haut à droite. Elles ne portent
+   aucune information : masquées aux lecteurs d'écran côté HTML, transparentes
+   au clic, derrière le texte. Elles disparaissent quand la place manque. */
+.deco { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .nav, .accueil, .grille-cartes { position: relative; z-index: 1; }
-/* Le bandeau et sa barre passent devant le contenu : le menu déroulant s'y pose par-dessus */
 .bandeau { z-index: 2; }
 .nav { z-index: 3; }
 .accueil { margin: 0; }
 
-/* Posées par la droite, et dimensionnées en largeur seulement : chaque SVG
-   garde ses propres proportions. */
+/* Posées par la droite et dimensionnées en largeur : chaque SVG garde ses
+   proportions. Elles partent du haut de l'écran, comme accrochées au plafond. */
 .deco-plante { position: absolute; height: auto; }
-.deco-plante--perles { top: -16px; right: 40px; width: clamp(56px, 6.5vh, 80px); }
-.deco-plante--suspendue { top: -16px; right: 150px; width: clamp(68px, 8vh, 96px); }
-.deco-plante--feuilles { top: 40px; right: 270px; width: clamp(52px, 6vh, 72px); }
+.deco-plante--perles { top: calc(-1 * clamp(14px, 2.6vh, 30px)); right: 0; width: clamp(64px, 5vw, 92px); }
+.deco-plante--suspendue { top: calc(-1 * clamp(14px, 2.6vh, 30px)); right: clamp(110px, 8vw, 150px); width: clamp(72px, 5.6vw, 104px); }
+.deco-plante--feuilles { top: clamp(40px, 6vh, 70px); right: clamp(230px, 17vw, 300px); width: clamp(60px, 4.6vw, 84px); }
 
-@media (max-width: 860px) {
+@media (max-width: 1100px) {
   .deco { display: none; }
-  .onglet--plantes { margin-top: 0; }
+}
+
+/* ============================================================
+   Les animations d'apparition
+   ============================================================ */
+
+/* Au chargement : l'en-tête descend, les plantes du décor tombent de leur
+   crochet et se balancent une fois. Quand les mesures arrivent, dashboard.js
+   pose la classe .apparition sur le contenu : les panneaux montent les uns
+   après les autres, les barres poussent, l'anneau se trace. Le
+   rafraîchissement de chaque minute ne rejoue rien : la classe est retirée
+   juste après. Changer d'onglet rejoue la montée de l'onglet affiché.
+   Tout est coupé si le système demande moins de mouvement. */
+
+@keyframes descend { from { opacity: 0; transform: translateY(-12px); } }
+@keyframes monte { from { opacity: 0; transform: translateY(18px); } }
+@keyframes apparait { from { opacity: 0; } }
+@keyframes pousse { from { transform: scaleY(0); } }
+@keyframes trace { from { stroke-dashoffset: var(--tour); } }
+@keyframes accroche {
+  0% { opacity: 0; transform: translateY(-60px) rotate(0); }
+  55% { opacity: 1; transform: translateY(0) rotate(2.5deg); }
+  78% { transform: rotate(-1.2deg); }
+  100% { transform: rotate(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav { animation: descend .5s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .accueil-sur { animation: monte .55s .08s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .accueil h1 { animation: monte .6s .14s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .deco-plante { transform-origin: 50% 0; animation: accroche 1.1s cubic-bezier(.3, .6, .3, 1) backwards; }
+  .deco-plante--perles { animation-delay: .2s; }
+  .deco-plante--suspendue { animation-delay: .32s; }
+  .deco-plante--feuilles { animation: monte .7s .44s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .message { animation: apparait .4s backwards; }
+
+  /* Les panneaux, l'un après l'autre */
+  .apparition .bloc, .apparition .c, .apparition .carte,
+  .onglet--entree .bloc, .onglet--entree .c, .onglet--entree .carte {
+    animation: monte .6s cubic-bezier(.2, .7, .2, 1) backwards;
+  }
+  .apparition .c--details, .onglet--entree .c--details { animation-delay: .16s; }
+  .apparition .donnees-cond, .onglet--entree .donnees-cond { animation-delay: .08s; }
+  .apparition .donnees-cond .c, .onglet--entree .donnees-cond .c { animation: none; }
+  .apparition .bloc > .c, .onglet--entree .bloc > .c { animation: none; }
+  .apparition .carte:nth-child(2), .onglet--entree .carte:nth-child(2) { animation-delay: .09s; }
+  .apparition .carte:nth-child(3), .onglet--entree .carte:nth-child(3) { animation-delay: .18s; }
+
+  /* Dans le grand panneau : le chiffre, puis le verdict, puis la liste */
+  .apparition .verdict-valeur, .onglet--entree .verdict-valeur { animation: monte .6s .15s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .apparition .verdict-titre, .onglet--entree .verdict-titre { animation: monte .5s .25s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .apparition .resume-liste div, .onglet--entree .resume-liste div { animation: apparait .5s .35s backwards; }
+
+  /* Les barres poussent de gauche à droite, la dernière en dernier */
+  .apparition .barre-trait, .onglet--entree .barre-trait {
+    transform-origin: 50% 100%;
+    animation: pousse .55s cubic-bezier(.2, .7, .2, 1) backwards;
+    animation-delay: calc(.2s + var(--i, 0) * 22ms);
+  }
+  .apparition .barre-bulle, .onglet--entree .barre-bulle,
+  .apparition .barres-bande, .onglet--entree .barres-bande { animation: apparait .4s .85s backwards; }
+  .apparition .barre[data-choisi="oui"] .barre-trait::before,
+  .onglet--entree .barre[data-choisi="oui"] .barre-trait::before { animation: apparait .3s .8s backwards; }
+
+  /* L'anneau se trace, la réglette se pose */
+  .apparition .anneau-arc, .onglet--entree .anneau-arc { animation: trace 1s .2s cubic-bezier(.3, .6, .3, 1) backwards; }
+  .apparition .plage-curseur, .onglet--entree .plage-curseur { animation: apparait .4s .4s backwards; }
+
+  /* Le mode AR : les boutons posés sur la caméra, puis la fiche qui monte */
+  .retour { animation: descend .5s .1s cubic-bezier(.2, .7, .2, 1) backwards; }
+  #statut { animation: apparait .5s .25s backwards; }
+  #panneau[open] .fiche-tete { animation: apparait .35s backwards; }
+  #panneau[open] .fiche-corps > * { animation: monte .5s cubic-bezier(.2, .7, .2, 1) backwards; }
+  #panneau[open] .fiche-corps > :nth-child(2) { animation-delay: .07s; }
+  #panneau[open] .fiche-corps > :nth-child(3) { animation-delay: .14s; }
+  #panneau[open] .fiche-corps > :nth-child(n+4) { animation-delay: .21s; }
 }

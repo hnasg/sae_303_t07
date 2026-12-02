@@ -213,6 +213,7 @@ function creerAnneau(repere, m, nom) {
   arc.setAttribute('cx', 110); arc.setAttribute('cy', 110); arc.setAttribute('r', rayon);
   arc.setAttribute('stroke-dasharray', tour.toFixed(1));
   arc.setAttribute('stroke-dashoffset', (tour * (1 - part)).toFixed(1));
+  arc.style.setProperty('--tour', tour.toFixed(1)); // le point de départ de l'animation
 
   svg.append(graduations, piste, arc);
   svg.setAttribute('role', 'img');
@@ -250,16 +251,39 @@ function creerBarres(historique, repere) {
   const points = ((historique && historique.points) || []).filter((p) => p.v !== null);
   if (!points.length) return null;
 
+  // L'échelle s'arrête sur une valeur ronde, pour que l'axe tombe juste :
+  // 0 – 10 – 20 – 30 plutôt que 0 – 28,75.
   const echelle = echelleDe(repere, points.map((p) => p.v));
+  const pas = pasRond((echelle.haut - echelle.bas) / 3);
+  echelle.haut = Math.ceil(echelle.haut / pas) * pas;
+  echelle.bas = Math.floor(echelle.bas / pas) * pas;
   const unite = historique.unit || '';
   const bloc = el('div', 'barres');
 
   const piste = el('div', 'barres-piste');
+
+  // La grille : une ligne fine par graduation, sa valeur à gauche
+  const grille = el('div', 'barres-grille');
+  grille.setAttribute('aria-hidden', 'true');
+  for (let v = echelle.bas; v <= echelle.haut + pas / 2; v += pas) {
+    const trait = el('span', 'grille-ligne');
+    trait.style.bottom = partDe(v, echelle) + '%';
+    trait.append(el('span', 'grille-valeur', nombre(Math.round(v * 100) / 100)));
+    grille.append(trait);
+  }
+  piste.append(grille);
+
+  // Les deux bornes de la plage correcte, en pointillés par-dessus les barres
+  let bande = null;
   if (repere) {
-    const bande = el('div', 'barres-bande');
+    bande = el('div', 'barres-bande');
+    bande.setAttribute('aria-hidden', 'true');
     bande.style.bottom = partDe(repere.min, echelle) + '%';
     bande.style.height = partDe(repere.max, echelle) - partDe(repere.min, echelle) + '%';
-    piste.append(bande);
+    bande.append(
+      el('span', 'bande-borne bande-borne--haut', nombre(repere.max, unite)),
+      el('span', 'bande-borne bande-borne--bas', nombre(repere.min, unite)),
+    );
   }
 
   // Chaque barre est un vrai bouton : cliquable à la souris et au doigt, et
@@ -296,10 +320,12 @@ function creerBarres(historique, repere) {
     trait.style.height = hauteur + '%';
 
     const bulle = el('span', 'barre-bulle', nombre(p.v, unite));
-    // Juste au-dessus du sommet de la barre, pas du haut du graphique :
-    // sinon la bulle vient se poser sur le titre de la carte.
-    bulle.style.bottom = 'calc(' + hauteur + '% + 8px)';
+    // Au-dessus du sommet de la barre, reliée à elle par un trait fin :
+    // pas en haut du graphique, sinon elle se poserait sur le titre.
+    bulle.style.bottom = 'calc(' + hauteur + '% + 34px)';
 
+    // Le rang de la barre : l'animation d'apparition les fait pousser l'une après l'autre
+    colonne.style.setProperty('--i', i);
     colonne.append(trait, bulle);
     colonne.addEventListener('click', () => choisir(i));
     colonne.addEventListener('focus', () => choisir(i));
@@ -321,6 +347,7 @@ function creerBarres(historique, repere) {
   });
 
   piste.append(rangee);
+  if (bande) piste.append(bande);
   // La dernière mesure est choisie d'office : c'est celle qu'on vient lire.
   choisir(points.length - 1);
 
@@ -373,6 +400,14 @@ function creerPlage(repere, m, nom) {
   return bloc;
 }
 
+
+// Un pas de graduation « rond » : 1, 2 ou 5, à la bonne puissance de dix
+function pasRond(brut) {
+  if (!(brut > 0)) return 1;
+  const puissance = 10 ** Math.floor(Math.log10(brut));
+  const n = brut / puissance;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * puissance;
+}
 
 // L’axe des heures sous les barres : une heure sur quatre,
 // assez pour se repérer sans tout encombrer.

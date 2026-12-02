@@ -181,13 +181,42 @@ function dateReleve(l) {
 function verdict(l, avecValeur) {
   const bloc = el('div', 'zone-resume');
   if (avecValeur) {
-    bloc.append(
-      el('p', 'verdict-valeur', formater(l.m)),
-      el('p', 'verdict-mesure', l.conf.legende),
-    );
+    // Le chiffre en grand, l'unité à côté en plus petit : on lit d'abord la valeur
+    const valeur = el('p', 'verdict-valeur');
+    if (!l.m || l.m.v === null) valeur.textContent = '—';
+    else {
+      valeur.textContent = nombre(l.m.v);
+      if (l.m.unit) valeur.append(el('span', 'verdict-unite', l.m.unit));
+    }
+    bloc.append(el('p', 'verdict-mesure', l.conf.legende), valeur);
   }
   bloc.append(el('p', 'verdict-titre', l.mots.titre), el('p', 'verdict-phrase', l.mots.phrase));
   return bloc;
+}
+
+// Trois lignes sous le verdict : la plage, la variation, l'heure du relevé.
+// Ce sont les questions qu'on se pose juste après avoir lu le chiffre.
+const QUAND_COURT = new Intl.DateTimeFormat('fr-FR', {
+  weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+});
+function listeResume(l) {
+  const liste = el('dl', 'resume-liste');
+  const ligne = (cle, valeur, classe) => {
+    const rang = el('div', classe);
+    rang.append(el('dt', null, cle), el('dd', null, valeur));
+    liste.append(rang);
+  };
+  const unite = l.m && l.m.unit ? ' ' + l.m.unit : '';
+  if (l.repere) {
+    const nomPlage = { correct: 'Plage correcte', supporté: 'Plage supportée', repère: 'Repère' }[l.conf.plage] || 'Plage';
+    ligne(nomPlage, nombre(l.repere.min) + ' – ' + nombre(l.repere.max) + unite);
+  }
+  const tendance = creerTendance(l.historique, l.conf.decimales);
+  if (tendance) {
+    ligne('Sur 24 h', tendance.textContent.replace(' sur 24 h', ''), 'resume-tendance');
+  }
+  if (l.m && l.m.t) ligne('Dernier relevé', QUAND_COURT.format(new Date(l.m.t)));
+  return liste.childElementCount ? liste : null;
 }
 
 // ===== Onglet Dashboard : humidité ou température =====
@@ -207,6 +236,8 @@ function carteMesure(l) {
   carte.setAttribute('aria-label', l.conf.nom);
 
   const resume = verdict(l, true);
+  const liste = listeResume(l);
+  if (liste) resume.append(liste);
   const quand = dateReleve(l);
   if (quand) resume.append(quand);
 
@@ -232,6 +263,12 @@ function carteMesure(l) {
   };
 
   const tete = el('div', 'vue-tete');
+  const titreVue = el('h2', 'vue-titre', l.conf.nom + (l.historique ? ' sur 24 h' : ''));
+  if (l.m && l.m.unit) titreVue.append(el('span', null, 'en ' + l.m.unit));
+  tete.append(titreVue);
+  const reglages = el('div', 'vue-reglages');
+  const tendance = creerTendance(l.historique, l.conf.decimales);
+  if (tendance) reglages.append(tendance);
   if (possibles.length > 1) {
     const groupe = el('div', 'vue-choix');
     groupe.setAttribute('role', 'group');
@@ -245,11 +282,10 @@ function carteMesure(l) {
       boutons.push(bouton);
       groupe.append(bouton);
     }
-    tete.append(groupe);
+    reglages.append(groupe);
   }
-  const tendance = creerTendance(l.historique, l.conf.decimales);
-  if (tendance) tete.append(tendance);
-  if (tete.childElementCount) vue.append(tete);
+  if (reglages.childElementCount) tete.append(reglages);
+  vue.append(tete);
 
   vue.append(corpsVue);
   if (possibles.length) afficher(pretes[choix.vue] ? choix.vue : possibles[0]);
@@ -480,7 +516,22 @@ function montrerOnglet() {
     section.hidden = section.dataset.onglet !== actif;
   }
 }
-window.addEventListener('hashchange', montrerOnglet);
+
+// Une animation d'apparition, jouée une fois puis retirée : le
+// rafraîchissement de chaque minute reconstruit la page sans la rejouer.
+function jouerApparition(noeud, classe) {
+  noeud.classList.remove(classe);
+  void noeud.offsetWidth; // relance l'animation si elle tournait encore
+  noeud.classList.add(classe);
+  clearTimeout(noeud.minuteurApparition);
+  noeud.minuteurApparition = setTimeout(() => noeud.classList.remove(classe), 1800);
+}
+
+window.addEventListener('hashchange', () => {
+  montrerOnglet();
+  const section = contenu.querySelector('.onglet:not([hidden])');
+  if (section) jouerApparition(section, 'onglet--entree');
+});
 
 // ===== Le menu déroulant =====
 // Les onglets restent en ligne tant qu'ils tiennent, centrés entre le logo et
@@ -589,8 +640,10 @@ async function afficherTableauDeBord() {
       for (const zone of zones) section.append(...construire(zone));
       return section;
     });
+    const premiereFois = !contenu.querySelector('.onglet');
     contenu.replaceChildren(...sections);
     montrerOnglet();
+    if (premiereFois) jouerApparition(contenu, 'apparition');
     mesurerEntete();
   } catch (erreur) {
     console.error(erreur);
