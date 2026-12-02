@@ -2,7 +2,7 @@
 <!-- Plante a larges feuilles, redessinee d'apres le PDF.
      Couleurs relevees au pixel sur l'illustration d'origine :
      feuillage #3A6341 et #729E6B, pot #DFBB99 (collerette) et #BE9672 (corps),
-     terre #513823, soucoupe #2D4863.
+     terre #513823, ombre #1c1638 (l'encre du site).
      Geometrie mesuree sur l'image : collerette 77-231 px, corps 92-216 effile
      jusqu'a 113-194, soucoupe cx 153 rx 71.
      Une seule feuille est definie, posee dix fois par <use> : le fichier reste
@@ -23,7 +23,7 @@
 </defs>
 
 <!-- La soucoupe, derriere le pot -->
-<ellipse cx="153" cy="466" rx="71" ry="11" fill="#2D4863"/>
+<ellipse cx="153" cy="466" rx="71" ry="11" fill="#1c1638"/>
 
 <!-- Le pot : un corps effile, puis la collerette par-dessus -->
 <path d="M92 378H216L207 455Q203 468 194 468H113Q104 468 100 455Z" fill="#BE9672"/>

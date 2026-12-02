@@ -2,7 +2,7 @@
 <!-- Chlorophytum suspendu, redessine d'apres le PDF. Les feuilles sont
      generees : deux quadratiques autour d'une medianne arquee. La rayure
      creme est la meme feuille, a 30 % de largeur. -->
-<ellipse cx="75" cy="287.5" rx="38" ry="4.5" fill="#2D4964"/>
+<ellipse cx="75" cy="287.5" rx="38" ry="4.5" fill="#1c1638"/>
 <g stroke="#30692F" stroke-width="1.5" fill="none" stroke-linecap="round">
 <path d="M75 14Q54 92 51 148"/><path d="M75 14 75 151"/><path d="M75 14Q96 92 99 148"/>
 </g>

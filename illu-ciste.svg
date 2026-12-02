@@ -3,7 +3,7 @@
      coeur d'étamines jaune d'or, feuillage ovale gris-vert à bord ondulé.
      Illustration en aplats, pensée pour le fond vert forêt des fiches. -->
 <circle cx="110" cy="150" r="96" fill="#ffffff" fill-opacity=".05"/>
-<ellipse cx="110" cy="266" rx="74" ry="9" fill="#132a1e"/>
+<ellipse cx="110" cy="266" rx="74" ry="9" fill="#1c1638"/>
 <g fill="none" stroke="#6e8a5a" stroke-width="3" stroke-linecap="round">
 <path d="M110 264C108 220 96 190 96 132"/>
 <path d="M110 264C118 232 150 206 160 176"/>
