@@ -9,10 +9,10 @@ const COULEURS = {
   foret: '#1d3a2b',        // le vert sombre : tiges et feuilles d'ombre
   feuille: '#3f8f63',      // le vert du feuillage au repos
   feuilleClaire: '#8dbfa3', // les plages claires sur le vert sombre
-  // Les bandeaux et la jauge reprennent la palette du site : le violet du
-  // bandeau, et le bleu cobalt pour signaler notre zone. Le vert reste au végétal.
-  prune: '#4b2a86',       // le violet des bandeaux et du fond de la jauge (blanc dessus : 10,6:1)
-  accent: '#3563e9',      // le bandeau de notre tracker, en cobalt (blanc dessus : 5,1:1)
+  // Les bandeaux et la jauge reprennent la palette du site : le prune du
+  // bandeau, et le vert sapin pour signaler notre zone.
+  prune: '#5b2a62',       // le prune des bandeaux et du fond de la jauge (blanc dessus : 10,8:1)
+  accent: '#1d5c3f',      // le bandeau de notre tracker, en vert sapin (blanc dessus : 7,9:1)
   violet: '#7a63c8',      // les fleurs bleues et violettes
   rose: '#c4466f',        // les fleurs roses et rouges
   jaune: '#e8c23d',       // les fleurs jaunes
@@ -22,8 +22,8 @@ const COULEURS = {
 // vert sombre de la jauge et par-dessus l'image de la caméra.
 const COULEUR_ETAT = {
   ok: '#43b87c',
-  wet: '#37a6c6',
-  dry: '#e07b2a',
+  wet: '#e3d9fc',
+  dry: '#bf40fa',
   unknown: '#9aa8a0',
 };
 

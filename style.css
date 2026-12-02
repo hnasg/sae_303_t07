@@ -1,51 +1,51 @@
 
 /* ============================================================
    T07 · Jardin de l'IUT
-   Esthétique : un bandeau violet, des cartes blanches posées sur
-   un fond blanc lavande, trois couleurs vives et pas une de plus.
+   Esthétique : un bandeau prune, des cartes blanches posées sur
+   un fond blanc pervenche, trois couleurs vives et pas une de plus.
    Toutes les couleurs de texte sont choisies pour dépasser le
    seuil WCAG AA (4,5:1) sur leur fond ; les valeurs mesurées sont
    notées à côté de chaque variable.
    ============================================================ */
 
 :root {
-  /* Trois couleurs vives, chacune avec un rôle :
-     - le violet porte la page : bandeau, chiffres, panneaux ;
-     - le bleu cobalt signale ce qui est choisi : onglet, barre, bouton ;
-     - le vert citron est l'étincelle : le végétal et le « tout va bien ».
-     Violet et cobalt sont voisins sur le cercle des couleurs, d'où l'harmonie ;
-     le citron, seul ton chaud, ressort d'autant plus. */
+  /* La palette : pervenche, magenta, vert sapin, prune velours, noir.
+     Les noms des variables sont restés ceux de l'ancienne palette pour ne rien
+     casser ; leur rôle n'a pas changé :
+     - « violet » (prune velours) porte la page : bandeau, chiffres, panneaux ;
+     - « cobalt » (vert sapin) signale ce qui est choisi : onglet, barre, bouton ;
+     - « citron » (magenta) est l'étincelle : le logo, une fiche sur trois. */
 
   /* --- Les fonds --- */
-  --papier: #f4f3ff;        /* la page, blanc lavande */
+  --papier: #f6f2ff;        /* la page, blanc pervenche */
   --blanc: #ffffff;         /* les cartes */
-  --lavande-pale: #ebe8fb;  /* les pastilles et les petits fonds sur blanc */
-  --violet: #4b2a86;        /* le bandeau et les panneaux (blanc dessus : 10,6:1) */
-  --violet-nuit: #3a2070;   /* le menu déroulant, posé sur le bandeau (blanc : 13:1) */
-  --cobalt: #3563e9;        /* ce qui est choisi (blanc dessus : 5,1:1) */
-  --citron: #d4f05a;        /* l'étincelle (encre dessus : 13,4:1) */
+  --lavande-pale: #ece5fd;  /* les pastilles et les petits fonds sur blanc */
+  --violet: #5b2a62;        /* prune velours : bandeau et panneaux (blanc dessus : 10,8:1) */
+  --violet-nuit: #451f4b;   /* le menu déroulant, posé sur le bandeau (blanc : 13,5:1) */
+  --cobalt: #1d5c3f;        /* vert sapin : ce qui est choisi (blanc dessus : 7,9:1) */
+  --citron: #bf40fa;        /* magenta : l'étincelle (encre dessus : 5,2:1) */
 
   /* --- Les textes --- */
-  --encre: #1c1638;         /* 15,7:1 sur papier */
-  --encre-doux: #5d5775;    /*  6,8:1 sur blanc · 5,7:1 sur la lavande pâle */
-  --lavande-claire: #d9d2f5; /* 7,3:1 sur violet : textes secondaires des panneaux */
+  --encre: #040607;         /* 18,4:1 sur papier */
+  --encre-doux: #5c5266;    /*  7,4:1 sur blanc · 6,0:1 sur la pervenche pâle */
+  --lavande-claire: #e3d9fc; /* pervenche, 8,0:1 sur prune : textes secondaires des panneaux */
 
   /* --- Les traits --- */
-  --trait: #e6e2f7;         /* les bords des cartes et les séparateurs */
-  --trait-fort: #c8c3ec;    /* les pistes de jauges et d'anneaux */
-  --gris-barre: #8f8aa8;    /* 3,4:1 sur blanc : les barres d'historique, peu saturées
-                               pour que la barre choisie, en cobalt, ressorte */
+  --trait: #ebe4fb;         /* les bords des cartes et les séparateurs */
+  --trait-fort: #cfc3ee;    /* les pistes de jauges et d'anneaux */
+  --gris-barre: #8e83a3;    /* 3,5:1 sur blanc : les barres d'historique, peu saturées
+                               pour que la barre choisie, en vert sapin, ressorte */
 
   /* --- Les états du sol ---
      Chaque état a quatre versions :
      - fond  : l'aplat du verdict, avec le texte qui va dessus (texte) ;
      - trait : la version assez foncée pour se voir sur blanc (anneau, hachures) ;
      - pale  : la version très claire, pour les fonds derrière les barres.
-     « Sec » est le seul orange : impossible à confondre avec le reste. */
-  --ok-fond: #d4f05a;    --ok-texte: #1c1638;    --ok-trait: #4d7c0f;    --ok-pale: #eef8cf;
-  --wet-fond: #8fd0f5;   --wet-texte: #1c1638;   --wet-trait: #0b6aa8;   --wet-pale: #e1f2fc;
-  --dry-fond: #c2410c;   --dry-texte: #ffffff;   --dry-trait: #c2410c;   --dry-pale: #fde7da;
-  --rien-fond: #dcd8ee;  --rien-texte: #1c1638;  --rien-trait: #6b6488;  --rien-pale: #eeecf6;
+     « Sec » est le seul magenta : impossible à confondre avec le reste. */
+  --ok-fond: #bfe3cd;    --ok-texte: #040607;    --ok-trait: #1d5c3f;    --ok-pale: #e7f4ec;
+  --wet-fond: #e3d9fc;   --wet-texte: #040607;   --wet-trait: #5b2a62;   --wet-pale: #f1ebfe;
+  --dry-fond: #bf40fa;   --dry-texte: #040607;   --dry-trait: #9a1fd4;   --dry-pale: #f6e3fe;
+  --rien-fond: #e3dfea;  --rien-texte: #040607;  --rien-trait: #6f6578;  --rien-pale: #f0edf4;
 
   /* Valeurs par défaut, pour tout ce qui vit hors d'un [data-sol] */
   --etat: var(--rien-fond);
@@ -53,7 +53,7 @@
   --etat-trait: var(--rien-trait);
   --etat-pale: var(--rien-pale);
 
-  --ombre: 0 8px 24px rgba(75, 42, 134, .10); /* une ombre douce, teintée de violet */
+  --ombre: 0 8px 24px rgba(91, 42, 98, .10); /* une ombre douce, teintée de prune */
   --rayon: 14px;
   --rayon-petit: 8px;
   --cadre: 9px;
@@ -133,7 +133,7 @@ body {
 .menu-bouton[aria-expanded="true"] { background: var(--cobalt); }
 .menu-bouton[aria-expanded="true"]::after { transform: rotate(180deg); }
 /* Sur le violet, l'anneau de focus est clair pour rester visible */
-.menu-bouton:focus-visible, .pilule:focus-visible { outline: 2.5px solid var(--citron); outline-offset: 2px; }
+.menu-bouton:focus-visible, .pilule:focus-visible { outline: 2.5px solid var(--lavande-claire); outline-offset: 2px; }
 
 /* Repliée : le logo à gauche, le bouton à droite, et les onglets en liste
    déroulante sous le bouton, par-dessus la page. */
@@ -143,14 +143,14 @@ body {
   display: none; position: absolute; top: calc(100% + 6px); right: 0;
   flex-direction: column; align-items: stretch; gap: 4px;
   min-width: 210px; padding: 6px; overflow: visible;
-  background: var(--violet-nuit); box-shadow: 0 12px 28px rgba(28, 22, 56, .28);
+  background: var(--violet-nuit); box-shadow: 0 12px 28px rgba(4, 6, 7, .28);
 }
 .nav--replie.nav--ouvert .nav-pilules { display: flex; }
 .nav--replie .pilule { padding: 12px 16px; font-size: 15px; }
 
 .accueil-sur {
   margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .18em;
-  text-transform: uppercase; color: var(--citron);
+  text-transform: uppercase; color: var(--lavande-claire);
 }
 /* Le titre en capitales grasses et serrées : c'est lui qui donne le ton */
 .accueil h1 {
@@ -543,7 +543,7 @@ body {
   box-shadow: var(--ombre);
 }
 .grille > .carte:nth-child(3n+1) { --carte-fond: var(--cobalt); --carte-texte: var(--blanc); --carte-doux: var(--blanc); }
-.grille > .carte:nth-child(3n+3) { --carte-fond: var(--citron); --carte-texte: var(--encre); --carte-doux: #3f4712; }
+.grille > .carte:nth-child(3n+3) { --carte-fond: var(--citron); --carte-texte: var(--encre); --carte-doux: #1f0726; }
 .carte-nom { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; text-transform: uppercase; }
 .carte-espece { margin: 3px 0 0; font-size: 12.5px; font-weight: 700; color: var(--carte-texte); }
 .carte-latin { margin: 1px 0 0; font-size: 12px; font-style: italic; color: var(--carte-doux); }
