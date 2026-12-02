@@ -572,6 +572,28 @@ body {
   background: center bottom / contain no-repeat;
 }
 
+/* L'onglet Plantes montre tout le jardin : nos trois plants en grand avec leur
+   dessin, puis les autres plants en fiches compactes. La page défile. */
+.plantes-groupe { display: flex; flex-direction: column; gap: 10px; }
+.plantes-groupe + .plantes-groupe { margin-top: clamp(18px, 3vh, 30px); }
+.plantes-titre {
+  margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--violet);
+}
+/* Le dessin garde une hauteur lisible, puisque la page défile de toute façon */
+.onglet--plantes .grille--plantes .carte-illu { min-height: clamp(150px, 30vh, 280px); }
+/* Les fiches compactes : texte à taille fixe, autant de colonnes que la largeur permet */
+.grille--jardin {
+  flex: none;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+}
+.onglet--plantes .grille--jardin .carte { padding: 14px 16px; }
+.onglet--plantes .grille--jardin .carte-nom { font-size: 16px; }
+.onglet--plantes .grille--jardin .carte-espece { font-size: 13px; }
+.onglet--plantes .grille--jardin .carte-latin { font-size: 12.5px; }
+.onglet--plantes .grille--jardin .carte-lieu { padding-top: 10px; font-size: 12.5px; }
+.onglet--plantes .grille--jardin .carte-code { font-size: 11px; }
+
 /* ============================================================
    Écrans plus étroits
    ============================================================ */

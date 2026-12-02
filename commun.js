@@ -30,9 +30,18 @@ const ETATS = {
 
 // ===== Lecture de l'API =====
 
+// L'API limite chaque adresse à 120 requêtes par minute. Quand elle refuse
+// (code 429), elle dit combien de secondes attendre (en-tête Retry-After) :
+// l'erreur garde ce délai, pour que la page réessaie au bon moment.
 async function lireApi(chemin) {
   const reponse = await fetch(API + chemin);
-  if (!reponse.ok) throw new Error(chemin + ' a répondu ' + reponse.status);
+  if (!reponse.ok) {
+    const erreur = new Error(chemin + ' a répondu ' + reponse.status);
+    erreur.statut = reponse.status;
+    const attente = Number(reponse.headers.get('Retry-After'));
+    if (attente > 0) erreur.attente = attente;
+    throw erreur;
+  }
   const json = await reponse.json();
   return json.data;
 }
@@ -56,7 +65,11 @@ function lireHistorique(deviceId, metrique = 'soil_moisture') {
 const CACHE_ESPECES = new Map();
 function lireEspece(slug) {
   if (!CACHE_ESPECES.has(slug)) {
-    CACHE_ESPECES.set(slug, lireApi('/species/' + slug).catch(() => null));
+    // Un échec n'est pas gardé en cache : la fiche sera redemandée la fois suivante
+    CACHE_ESPECES.set(slug, lireApi('/species/' + slug).catch(() => {
+      CACHE_ESPECES.delete(slug);
+      return null;
+    }));
   }
   return CACHE_ESPECES.get(slug);
 }

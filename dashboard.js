@@ -1,4 +1,5 @@
 const titre = document.querySelector('#titre');
+const surtitre = document.querySelector('.accueil-sur');
 const contenu = document.querySelector('#contenu');
 const pilules = document.querySelectorAll('.pilule[data-onglet]');
 
@@ -24,7 +25,7 @@ const MESURES = {
     nom: 'Température', legende: 'température du sol', decimales: 1, plage: 'supporté',
     couleurs: { bas: 'wet', haut: 'dry' },
     mots: {
-      ok: { titre: 'Température correcte', phrase: 'Le sol reste dans ce que supportent nos trois espèces.' },
+      ok: { titre: 'Température correcte', phrase: 'Le sol reste dans ce que supportent, en moyenne, les plantes du jardin.' },
       bas: { titre: 'Le sol est froid', phrase: 'Les racines tournent au ralenti : on évite d’arroser.' },
       haut: { titre: 'Le sol est chaud', phrase: 'Les racines souffrent de la chaleur : un paillage aiderait.' },
     },
@@ -75,10 +76,12 @@ function toppPermittivite(humidite) {
   return Math.round(((bas + haut) / 2) * 10) / 10;
 }
 
-// Une plage { min, max } par mesure.
-// - Humidité : celle que l'API donne pour la sonde.
-// - Température : celle que supportent TOUTES nos espèces, d'après leur fiche
-//   botanique (le plus haut des minimums, le plus bas des maximums).
+// Une plage { min, max } par mesure, pour le jardin entier.
+// - Humidité et température : la plage MOYENNE des plantes du jardin, d'après
+//   la fiche botanique de leur espèce (chaque plant compte pour un). On compare
+//   une mesure moyenne à une plage moyenne. La plage commune à toutes les
+//   espèces serait trop étroite pour servir (18 à 20 % d'humidité : la menthe
+//   veut beaucoup d'eau, les succulentes presque pas).
 // - Conductivités : l'API n'en donne pas. Ce sont des repères agronomiques
 //   courants, à ajuster si l'enseignant en fournit d'autres : un sol devient
 //   « salé » vers 4 mS/cm en extrait saturé, soit environ 8 mS/cm dans l'eau
@@ -86,19 +89,28 @@ function toppPermittivite(humidite) {
 // - Permittivité : la plage d'humidité traduite par Topp.
 const REPERES_CONDUCTIVITE = { soil_EC: { min: 0, max: 2 }, soil_pore_EC: { min: 0, max: 8 } };
 
-function reperesDe(plant, especes) {
-  const sol = plant.soil_status;
+const arrondi1 = (v) => Math.round(v * 10) / 10;
+
+// La plage moyenne d'un champ de la fiche d'espèce (care.soil_moisture_pct…)
+function plageMoyenne(plants, especes, champ) {
+  const plages = plants
+    .map((p) => especes.get(p.species.slug))
+    .map((e) => e && e.care && e.care[champ])
+    .filter(Boolean);
+  if (!plages.length) return null;
+  const moyenne = (cle) => arrondi1(plages.reduce((s, p) => s + p[cle], 0) / plages.length);
+  return { min: moyenne('min'), max: moyenne('max') };
+}
+
+function reperesJardin(plants, especes) {
   const reperes = { ...REPERES_CONDUCTIVITE };
-  if (sol) {
-    reperes.soil_moisture = { min: sol.min, max: sol.max };
-    reperes.epsilon = { min: toppPermittivite(sol.min / 100), max: toppPermittivite(sol.max / 100) };
+  const humidite = plageMoyenne(plants, especes, 'soil_moisture_pct');
+  if (humidite) {
+    reperes.soil_moisture = humidite;
+    reperes.epsilon = { min: toppPermittivite(humidite.min / 100), max: toppPermittivite(humidite.max / 100) };
   }
-  const temperatures = especes.map((e) => e && e.care && e.care.soil_temperature_c).filter(Boolean);
-  if (temperatures.length) {
-    const min = Math.max(...temperatures.map((t) => t.min));
-    const max = Math.min(...temperatures.map((t) => t.max));
-    if (min < max) reperes.soil_temperature = { min, max };
-  }
+  const temperature = plageMoyenne(plants, especes, 'soil_temperature_c');
+  if (temperature) reperes.soil_temperature = temperature;
   return reperes;
 }
 
@@ -111,7 +123,7 @@ function lecture(cle, zone) {
   let juge = 'inconnu';
   if (m && m.v !== null) {
     if (cle === 'soil_moisture') {
-      // L'humidité garde le verdict de l'API : c'est la référence officielle
+      // L'humidité prend le verdict calculé sur la moyenne du jardin (voir chargerJardin)
       juge = { ok: 'ok', dry: 'bas', wet: 'haut' }[etatDe(zone.plant)] || 'inconnu';
     } else if (repere) {
       juge = m.v < repere.min ? 'bas' : m.v > repere.max ? 'haut' : 'ok';
@@ -351,32 +363,33 @@ function carteConductivite(l) {
   return carte;
 }
 
-// Les détails qu'on ne regarde pas tous les jours : inchangés
-function carteDetails(zone) {
-  const { plant, sonde, plants } = zone;
+// Les détails qu'on ne regarde pas tous les jours : d'où viennent les moyennes
+function carteDetails(jardin) {
+  const { plant, sondes, plants, parcelles } = jardin;
   const { carte, corps } = fenetre('c--details', 'Détails');
   carte.dataset.sol = etatDe(plant);
   const sol = plant.soil_status;
 
   const sections = [];
-  if (sonde) {
-    sections.push(['Sonde', [
-      ['Nom', sonde.name],
-      ['Identifiant', sonde.device_id],
-      ['Type', sonde.kind],
-    ]]);
-  }
+  sections.push(['Sondes', sondes.map((s) =>
+    [s.name, s.parcelles + (s.parcelles > 1 ? ' parcelles' : ' parcelle')])]);
   if (sol) {
     sections.push(['Plage correcte', [
-      ['Minimum', sol.min + ' ' + sol.unit],
-      ['Maximum', sol.max + ' ' + sol.unit],
-      ['Mesure', sol.moisture + ' ' + sol.unit],
+      ['Minimum moyen', nombre(sol.min, sol.unit)],
+      ['Maximum moyen', nombre(sol.max, sol.unit)],
+      ['Humidité moyenne', nombre(sol.moisture, sol.unit)],
     ]]);
   }
-  sections.push(['Espèces', plants.map((p) => [p.name, p.species.common_name])]);
-  if (plant.location && plant.location.note) {
-    sections.push(['Emplacement', [['Zone', plant.location.note]]]);
-  }
+  // Les espèces du jardin, avec leur nombre de plants, de la plus présente à la moins présente
+  const especes = new Map();
+  for (const p of plants) especes.set(p.species.common_name, (especes.get(p.species.common_name) || 0) + 1);
+  sections.push(['Espèces', [...especes].sort((x, y) => y[1] - x[1])
+    .map(([nom, nombre]) => [nom, nombre + (nombre > 1 ? ' plants' : ' plant')])]);
+  sections.push(['Calcul', [
+    ['Parcelles', parcelles + ', de T01 à T' + String(parcelles).padStart(2, '0')],
+    ['Plants', String(plants.length)],
+    ['Moyenne', 'une voix par parcelle'],
+  ]]);
 
   sections.forEach(([nom, lignes], i) => {
     const pli = document.createElement('details');
@@ -449,11 +462,41 @@ function carteIllustree(plant) {
   return carte;
 }
 
-// Les fiches seules, posées directement sur la page : pas de fenêtre autour
-function ongletPlantes(zone) {
-  const grille = el('div', 'grille grille--plantes');
-  grille.append(...zone.plants.map(carteIllustree));
-  return [grille];
+// La fiche d'un plant sur le dashboard : celle de commun.js, avec sa parcelle
+// complète (« T04 · Sud-centre-est · parcelle C1 ») puisque tout le jardin est
+// affiché ; les plants de notre parcelle gardent en plus leur illustration.
+function carteJardin(plant, illustree) {
+  const carte = illustree ? carteIllustree(plant) : creerCarte(plant);
+  const lieu = carte.querySelector('.carte-lieu');
+  if (lieu && plant.tracker) lieu.textContent = plant.tracker.name + ' · ' + lieu.textContent;
+  return carte;
+}
+
+// Deux grilles : nos trois plants en grand avec leur dessin, puis tous les
+// autres plants du jardin, en fiches compactes sans dessin, parcelle par parcelle.
+function ongletPlantes(jardin) {
+  const notres = jardin.plants.filter((p) => p.tracker && p.tracker.slug === MON_TRACKER);
+  const autres = jardin.plants
+    .filter((p) => !notres.includes(p))
+    .sort((x, y) => (x.tracker ? x.tracker.slug : '').localeCompare(y.tracker ? y.tracker.slug : '')
+      || x.code.localeCompare(y.code));
+
+  const blocs = [];
+  if (notres.length) {
+    const notre = el('section', 'plantes-groupe plantes-groupe--notre');
+    const grille = el('div', 'grille grille--plantes');
+    grille.append(...notres.map((p) => carteJardin(p, true)));
+    notre.append(el('h2', 'plantes-titre', 'Notre parcelle · ' + notres.length + ' plants'), grille);
+    blocs.push(notre);
+  }
+  if (autres.length) {
+    const reste = el('section', 'plantes-groupe');
+    const grille = el('div', 'grille grille--jardin');
+    grille.append(...autres.map((p) => carteJardin(p, false)));
+    reste.append(el('h2', 'plantes-titre', 'Le reste du jardin · ' + autres.length + ' plants'), grille);
+    blocs.push(reste);
+  }
+  return blocs;
 }
 
 // ===== Les onglets =====
@@ -539,54 +582,173 @@ function mesurerEntete() {
 }
 window.addEventListener('resize', mesurerEntete);
 
-// ===== Le chargement =====
+// ===== Le chargement : la moyenne de tout le jardin =====
+//
+// Hors du mode AR, le site montre le jardin entier : chaque mesure est la
+// moyenne des dix parcelles. Une parcelle n'a qu'une sonde, mais une sonde
+// couvre plusieurs parcelles (la sonde 1 en couvre quatre) : chaque sonde est
+// donc pondérée par son nombre de parcelles, pour que chaque parcelle compte
+// pour une voix. Les mesures d'une sonde partagée comptent ainsi autant de
+// fois qu'elle couvre de parcelles.
+//
+// Les requêtes : voir « Ce qui n'a pas besoin d'être relu chaque minute » plus bas.
 
-// Regroupe les plants par sonde : les mesures sont celles du sol, pas celles
-// d'un plant en particulier, donc une sonde = un jeu de fenêtres.
-function grouperParSonde(plants) {
-  const zones = new Map();
-  for (const plant of plants) {
-    const cle = (plant.device && plant.device.device_id) || 'sans-sonde';
-    if (!zones.has(cle)) {
-      zones.set(cle, { deviceId: plant.device ? cle : null, sonde: plant.device, plants: [] });
-    }
-    zones.get(cle).plants.push(plant);
-  }
-  return [...zones.values()];
+// La moyenne pondérée de valeurs { v, poids } ; null si aucune n'a été reçue
+function moyennePonderee(valeurs) {
+  const recues = valeurs.filter((x) => x.v !== null && x.v !== undefined);
+  const poids = recues.reduce((s, x) => s + x.poids, 0);
+  if (!poids) return null;
+  return recues.reduce((s, x) => s + x.v * x.poids, 0) / poids;
 }
 
-// Les cinq historiques d'une sonde, en parallèle. Un historique qui échoue
-// n'empêche rien : la mesure s'affiche, simplement sans ses barres.
-async function lireHistoriques(deviceId) {
-  const series = await Promise.all(METRIQUES.map((cle) =>
-    (deviceId ? lireHistorique(deviceId, cle).catch(() => null) : null)));
-  return Object.fromEntries(METRIQUES.map((cle, i) => [cle, series[i]]));
+// Arrondie au nombre de décimales qui a du sens pour la mesure
+function arrondiMesure(v, cle) {
+  if (v === null) return null;
+  const facteur = 10 ** MESURES[cle].decimales;
+  return Math.round(v * facteur) / facteur;
+}
+
+// Les dernières mesures moyennes, au même format que plant.latest : toutes
+// les fonctions d'affichage les lisent comme celles d'un plant
+function derniersMoyens(sondes) {
+  return METRIQUES.map((cle) => {
+    const avec = sondes
+      .map((s) => ({ s, m: (s.latest || []).find((x) => x.sensor === cle) }))
+      .filter((x) => x.m);
+    const v = moyennePonderee(avec.map(({ s, m }) => ({ v: m.v, poids: s.parcelles })));
+    // La date affichée est celle du relevé le plus récent
+    const dates = avec.map(({ m }) => m.t).filter(Boolean).sort();
+    return {
+      sensor: cle,
+      label: avec.length ? avec[0].m.label : MESURES[cle].nom,
+      unit: avec.length ? avec[0].m.unit : null,
+      v: arrondiMesure(v, cle),
+      t: dates.length ? dates[dates.length - 1] : null,
+    };
+  });
+}
+
+// L'historique moyen d'une mesure : heure par heure, la moyenne pondérée des
+// sondes qui ont envoyé quelque chose à cette heure-là
+function historiqueMoyen(series, sondes, cle) {
+  const heures = new Map();
+  series.forEach((serie, i) => {
+    if (!serie || !serie.points) return;
+    for (const p of serie.points) {
+      if (!heures.has(p.t)) heures.set(p.t, []);
+      heures.get(p.t).push({ v: p.v, poids: sondes[i].parcelles });
+    }
+  });
+  const modele = series.find((s) => s && s.points);
+  if (!modele) return null;
+  return {
+    sensor: cle, unit: modele.unit, interval: modele.interval,
+    points: [...heures]
+      .sort((x, y) => x[0].localeCompare(y[0]))
+      .map(([t, valeurs]) => ({ t, v: arrondiMesure(moyennePonderee(valeurs), cle) })),
+  };
+}
+
+// ===== Ce qui n'a pas besoin d'être relu chaque minute =====
+//
+// L'API accepte 120 requêtes par minute et par adresse. Seules les dernières
+// mesures des sondes changent d'une minute à l'autre : le reste est gardé.
+// - La liste des plants : relue toutes les 30 minutes (les plantations ne
+//   bougent pas pendant une visite).
+// - Les historiques : un point par heure, donc relus toutes les 15 minutes.
+// - Les fiches d'espèce : une fois par visite (cache de commun.js).
+// En régime normal, il ne reste que 3 requêtes par minute, une par sonde.
+// Si une relecture échoue, on garde la version précédente.
+
+const DUREE_PLANTS = 30 * 60 * 1000;
+const DUREE_HISTORIQUE = 15 * 60 * 1000;
+
+let plantsEnCache = null;
+let plantsLus = 0;
+async function plantsDuJardin() {
+  if (!plantsEnCache || Date.now() - plantsLus > DUREE_PLANTS) {
+    try {
+      plantsEnCache = await lireApi('/plants');
+      plantsLus = Date.now();
+    } catch (erreur) {
+      if (!plantsEnCache) throw erreur; // sans liste du tout, impossible d'afficher
+    }
+  }
+  return plantsEnCache;
+}
+
+const historiquesEnCache = new Map(); // « sonde|mesure » → { serie, lu }
+async function historiqueDe(id, cle) {
+  const cleCache = id + '|' + cle;
+  const connu = historiquesEnCache.get(cleCache);
+  if (connu && Date.now() - connu.lu < DUREE_HISTORIQUE) return connu.serie;
+  try {
+    const serie = await lireHistorique(id, cle);
+    historiquesEnCache.set(cleCache, { serie, lu: Date.now() });
+    return serie;
+  } catch {
+    // Refusé ou injoignable : l'ancienne série s'il y en a une, sinon pas de barres
+    return connu ? connu.serie : null;
+  }
+}
+
+// Tout ce que les onglets affichent, pour le jardin entier
+async function chargerJardin() {
+  const plants = await plantsDuJardin();
+
+  // Les sondes du jardin, et les parcelles que chacune couvre
+  const parcellesParSonde = new Map();
+  for (const p of plants) {
+    if (!p.device || !p.tracker) continue;
+    if (!parcellesParSonde.has(p.device.device_id)) parcellesParSonde.set(p.device.device_id, new Set());
+    parcellesParSonde.get(p.device.device_id).add(p.tracker.slug);
+  }
+  const ids = [...parcellesParSonde.keys()].sort();
+  const parcelles = new Set(plants.filter((p) => p.tracker).map((p) => p.tracker.slug)).size;
+  const slugs = [...new Set(plants.map((p) => p.species.slug))];
+
+  // Tout part en parallèle. Un historique qui échoue n'empêche rien : la
+  // mesure s'affiche, simplement sans ses barres.
+  const [details, series, fiches] = await Promise.all([
+    Promise.all(ids.map((id) => lireApi('/devices/' + id))),
+    Promise.all(ids.map((id) => Promise.all(METRIQUES.map((cle) => historiqueDe(id, cle))))),
+    Promise.all(slugs.map(lireEspece)),
+  ]);
+  const sondes = details.map((d, i) => ({ ...d, parcelles: parcellesParSonde.get(ids[i]).size }));
+  const especes = new Map(slugs.map((s, i) => [s, fiches[i]]));
+  const reperes = reperesJardin(plants, especes);
+
+  // Un « plant moyen » : ses dernières mesures, et l'état du sol jugé sur la
+  // plage d'humidité moyenne des plantes du jardin
+  const latest = derniersMoyens(sondes);
+  const humidite = latest.find((m) => m.sensor === 'soil_moisture');
+  const plage = reperes.soil_moisture;
+  let etat = null;
+  if (plage) {
+    const v = humidite ? humidite.v : null;
+    etat = {
+      state: v === null ? 'unknown' : v < plage.min ? 'dry' : v > plage.max ? 'wet' : 'ok',
+      moisture: v, unit: '%', min: plage.min, max: plage.max,
+      measured_at: humidite ? humidite.t : null,
+    };
+  }
+  const historiques = Object.fromEntries(METRIQUES.map((cle, j) =>
+    [cle, historiqueMoyen(series.map((s) => s[j]), sondes, cle)]));
+
+  return { plant: { latest, soil_status: etat }, plants, sondes, parcelles, historiques, reperes };
 }
 
 async function afficherTableauDeBord() {
   try {
-    const tracker = await lireApi('/ar/trackers/' + MON_TRACKER);
-    // « T07 · Nord centre-ouest » : le T07 est déjà dans le logo
-    const nom = tracker.name.split('·').pop().trim();
-    titre.textContent = nom;
-    document.title = 'T07 · ' + nom;
-
-    const plants = await lirePlants(tracker.plants);
-    const zones = grouperParSonde(plants);
-    await Promise.all(zones.map(async (zone) => {
-      zone.plant = zone.plants[0];
-      const [historiques, especes] = await Promise.all([
-        lireHistoriques(zone.deviceId),
-        lireEspeces(zone.plants),
-      ]);
-      zone.historiques = historiques;
-      zone.reperes = reperesDe(zone.plant, especes);
-    }));
+    const jardin = await chargerJardin();
+    titre.textContent = 'Tout le jardin';
+    document.title = 'T07 · Tout le jardin';
+    surtitre.textContent = 'Jardin de l’IUT · moyenne des ' + jardin.parcelles + ' parcelles';
 
     const sections = Object.entries(ONGLETS).map(([nom, construire]) => {
       const section = el('section', 'onglet onglet--' + nom);
       section.dataset.onglet = nom;
-      for (const zone of zones) section.append(...construire(zone));
+      section.append(...construire(jardin));
       return section;
     });
     contenu.replaceChildren(...sections);
@@ -594,6 +756,12 @@ async function afficherTableauDeBord() {
     mesurerEntete();
   } catch (erreur) {
     console.error(erreur);
+    // Refusé pour cause de quota (429) : on réessaie après le délai que l'API
+    // demande ; sinon au bout de 10 secondes. Pas une minute : c'était trop long.
+    const secondes = erreur.attente ? erreur.attente + 1 : 10;
+    const raison = erreur.statut === 429
+      ? 'L’API du jardin est très sollicitée'
+      : 'L’API du jardin ne répond pas';
     // Un rafraîchissement raté ne doit pas effacer ce qui est déjà affiché :
     // on garde les dernières valeurs connues et on prévient en haut de page.
     if (contenu.querySelector('.onglet')) {
@@ -601,13 +769,21 @@ async function afficherTableauDeBord() {
         contenu.prepend(el('p', 'message hors-ligne', 'Mesures momentanément indisponibles.'));
       }
     } else {
-      titre.textContent = 'Jardin indisponible';
+      titre.textContent = 'Chargement…';
       contenu.replaceChildren(
-        el('p', 'message', 'Impossible de joindre l’API du jardin. Réessai dans une minute.'),
+        el('p', 'message', raison + ' : nouvel essai dans ' + secondes + ' secondes.'),
       );
     }
+    return secondes * 1000;
   }
+  return 60 * 1000; // les sondes n'envoient pas plus souvent
 }
 
-afficherTableauDeBord();
-setInterval(afficherTableauDeBord, 60 * 1000); // les sondes n'envoient pas plus souvent
+// Les rafraîchissements s'enchaînent : le suivant ne part qu'une fois le
+// précédent terminé. Avec un setInterval, une API lente ferait se chevaucher
+// deux chargements, et doublerait les requêtes.
+async function rafraichir() {
+  const attente = await afficherTableauDeBord();
+  setTimeout(rafraichir, attente);
+}
+rafraichir();
