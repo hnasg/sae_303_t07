@@ -1,10 +1,10 @@
 // ===== Réglages du groupe : ce sont les seules lignes à adapter =====
 const API = 'https://web-mmi2.iutbeziers.fr/~damien.marill/jardin-api';
 const MON_TRACKER = 't07-nord-centre-ouest'; // notre tracker : T07 · Nord centre-ouest
-// Le pack définitif n'existe pas encore (aucun tracker compilé côté API) :
-// on reste sur le pack de remplissage pour tester l'AR, à remplacer dès que Damien
-// donne le slug du vrai pack. Le reste du code n'aura pas à changer.
-const PACK = 'fake-pack';
+// Le pack du jardin : un seul fichier .mind avec les dix trackers T01 à T10.
+// Notre tracker y est le n° 6 (target_index). Pour retester sans le vrai
+// tracker sous la main, le pack de remplissage s'appelle 'fake-pack'.
+const PACK = 'jardin';
 
 // ===== Vocabulaire d'affichage =====
 
@@ -30,9 +30,18 @@ const ETATS = {
 
 // ===== Lecture de l'API =====
 
+// L'API limite chaque adresse à 120 requêtes par minute. Quand elle refuse
+// (code 429), elle dit combien de secondes attendre (en-tête Retry-After) :
+// l'erreur garde ce délai, pour que la page réessaie au bon moment.
 async function lireApi(chemin) {
   const reponse = await fetch(API + chemin);
-  if (!reponse.ok) throw new Error(chemin + ' a répondu ' + reponse.status);
+  if (!reponse.ok) {
+    const erreur = new Error(chemin + ' a répondu ' + reponse.status);
+    erreur.statut = reponse.status;
+    const attente = Number(reponse.headers.get('Retry-After'));
+    if (attente > 0) erreur.attente = attente;
+    throw erreur;
+  }
   const json = await reponse.json();
   return json.data;
 }
@@ -56,7 +65,11 @@ function lireHistorique(deviceId, metrique = 'soil_moisture') {
 const CACHE_ESPECES = new Map();
 function lireEspece(slug) {
   if (!CACHE_ESPECES.has(slug)) {
-    CACHE_ESPECES.set(slug, lireApi('/species/' + slug).catch(() => null));
+    // Un échec n'est pas gardé en cache : la fiche sera redemandée la fois suivante
+    CACHE_ESPECES.set(slug, lireApi('/species/' + slug).catch(() => {
+      CACHE_ESPECES.delete(slug);
+      return null;
+    }));
   }
   return CACHE_ESPECES.get(slug);
 }
