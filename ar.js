@@ -28,12 +28,6 @@ const COULEUR_ETAT = {
 // +Z sort du bois. Le tracker est carré : y va donc de -0,5 à 0,5.
 const LARGEUR_JAUGE = 0.9;
 
-// Échelle du décor : 1 cm de plante vaut 0,0042 unité. Les hauteurs relatives
-// des espèces sont donc exactes entre elles (l'euphorbe à 150 cm est bien deux
-// fois plus haute que la scabieuse à 80), sans occuper tout l'écran.
-const UNITE_CM = 0.0042;
-const ETALEMENT = 0.55; // les touffes adultes se chevauchent : on les resserre
-
 const scenePrete = new Promise((ok) => {
   if (scene.hasLoaded) ok();
   else scene.addEventListener('loaded', ok, { once: true });
@@ -70,19 +64,6 @@ async function demarrerAR() {
 
 // ===== Lire la botanique de l'API =====
 
-// Le port de la plante, déduit de sa fiche : aucun nom d'espèce n'est écrit en
-// dur, donc les trackers des autres groupes sont dessinés aussi bien que le nôtre.
-function formeDe(espece) {
-  if (!espece) return 'touffe';
-  const hauteur = espece.height_max_cm || 100;
-  const largeur = espece.width_max_cm || hauteur;
-  if (espece.plant_type === 'succulente') return 'rosette';
-  if (espece.plant_type === 'arbuste') return 'buisson';
-  if (largeur / hauteur < 0.5) return 'hampe';  // haute et étroite, comme l'iris
-  if (hauteur >= 120) return 'touffe';          // tiges dressées, comme l'euphorbe
-  return 'coussin';                             // touffe arrondie et basse
-}
-
 // flower_colors est une énumération en français, de la teinte dominante vers les
 // secondaires : « rouge écarlate (calices et tiges pourpre-noir) », « violet,
 // bleu-violet, blanc ». On retient donc la PREMIÈRE couleur citée, pas celle
@@ -112,278 +93,151 @@ function couleurFleurDe(espece) {
   return couleur;
 }
 
-// Les dimensions de la plante dans le repère du tracker
-function tailleDe(espece) {
-  const hauteurCm = (espece && espece.height_max_cm) || 100;
-  const largeurCm = (espece && espece.width_max_cm) || hauteurCm;
-  return {
-    hauteur: hauteurCm * UNITE_CM,
-    largeur: largeurCm * UNITE_CM * ETALEMENT,
-  };
-}
+// ===== La plante, en volume =====
+//
+// Une seule plante pour la zone, grande, faite de formes simples : un pot
+// évasé sur sa soucoupe, une touffe de feuilles tout autour du cœur, et une
+// fleur par espèce de la zone, dans la vraie couleur de ses fleurs. Les trois
+// espèces sont donc toutes présentes, sans trois petites plantes à l'écran.
+//
+// Elle est dessinée debout dans une hauteur de 1, puis mise à l'échelle d'un
+// bloc (x, y et z ensemble) : elle garde son volume. Elle pousse le long du
+// tracker, de bas en haut ; les feuilles réparties tout autour du cœur la font
+// changer d'aspect quand on se déplace, puisque MindAR recalcule à chaque image
+// la position du tracker par rapport au téléphone.
 
-// ===== Les briques du végétal, en primitives A-Frame =====
+// Des matériaux éclairés : avec des aplats, une plante en volume paraîtrait
+// plate. Les facettes (flatShading) et peu de segments donnent un style
+// « low poly » proche des aplats du site, et restent légers à calculer.
+const MATIERE = 'roughness: 1; metalness: 0; flatShading: true';
+const SEGMENTS = { 'segments-width': 10, 'segments-height': 7 };
 
-// Une masse de feuillage : un cercle aplati en ellipse. C'est la brique de base
-// des buissons et des coussins, et elle reste un aplat, comme dans le dessin.
-function masse(largeur, hauteur, x, y, z) {
-  return a('a-circle', {
-    radius: 1,
-    scale: (largeur / 2).toFixed(4) + ' ' + (hauteur / 2).toFixed(4) + ' 1',
-    position: x.toFixed(4) + ' ' + y.toFixed(4) + ' ' + (z || 0).toFixed(4),
-    material: PLAT, color: COULEURS.feuille,
-  });
-}
+// Les couleurs du pot, reprises des plantes dessinées du tableau de bord
+const TERRE_CUITE = '#c9703e';
+const TERRE_CUITE_CLAIRE = '#d98a55';
+const TERREAU = '#5a3a22';
+const SOUCOUPE = '#2d4863';
 
-// Une feuille attachée à un point : la monture porte l'inclinaison, l'ellipse est
-// décalée de sa demi-hauteur pour que sa base touche le point d'attache.
-function feuille(longueur, largeur, x, y, z) {
-  const monture = a('a-entity', {
-    position: x.toFixed(4) + ' ' + y.toFixed(4) + ' ' + (z || 0).toFixed(4),
+const HAUTEUR_PLANTE = 0.95; // la plante occupe presque toute la hauteur du tracker
+// Le recul au-dessus du bois : les feuilles de derrière ne doivent pas s'enfoncer
+// dans le tracker (en unités de la plante, donc proportionnel à sa taille).
+const RECUL = 0.42;
+
+// Une feuille : une sphère aplatie avec une nervure claire, accrochée au cœur
+// par sa base. La monture tourne autour du cœur ; le pivot incline la feuille
+// vers l'extérieur, et c'est lui qu'on abaisse quand le sol est sec.
+function feuille3d(y, angle, inclinaison, longueur, largeur) {
+  const monture = a('a-entity', { position: '0 ' + y.toFixed(3) + ' 0', rotation: '0 ' + angle.toFixed(1) + ' 0' });
+  const pivot = a('a-entity', { rotation: '0 0 ' + inclinaison });
+  const lame = a('a-sphere', {
+    radius: 1, ...SEGMENTS,
+    scale: (largeur / 2).toFixed(3) + ' ' + (longueur / 2).toFixed(3) + ' 0.016',
+    position: '0 ' + (longueur / 2).toFixed(3) + ' 0',
+    material: MATIERE, color: COULEURS.feuille,
   });
-  const lame = a('a-circle', {
-    radius: 1,
-    scale: (largeur / 2).toFixed(4) + ' ' + (longueur / 2).toFixed(4) + ' 1',
-    position: '0 ' + (longueur / 2).toFixed(4) + ' 0',
-    material: PLAT, color: COULEURS.feuille,
+  const nervure = a('a-box', {
+    width: 0.01, height: (longueur * 0.8).toFixed(3), depth: 0.036,
+    position: '0 ' + (longueur / 2).toFixed(3) + ' 0',
+    material: MATIERE, color: COULEURS.feuilleClaire,
   });
-  monture.append(lame);
+  pivot.append(lame, nervure);
+  monture.append(pivot);
+  monture.pivot = pivot;
   monture.lame = lame;
+  monture.inclinaison = inclinaison;
   return monture;
 }
 
-// Une tige : un rectangle fin en vert sombre, pivotant autour de sa base
-function tige(hauteur, epaisseur, x, angle, z) {
-  const pivot = a('a-entity', {
-    position: x.toFixed(4) + ' 0 ' + (z || 0).toFixed(4),
-    rotation: '0 0 ' + angle,
-  });
-  pivot.append(a('a-plane', {
-    width: epaisseur, height: hauteur,
-    position: '0 ' + (hauteur / 2).toFixed(4) + ' 0',
-    material: PLAT, color: COULEURS.foret,
+// Une fleur tournée vers le tracker, donc vers la personne : six pétales
+// autour d'un cœur. Le cœur reste vert sombre si les pétales sont jaunes.
+function fleur3d(couleur) {
+  const fleur = a('a-entity', {});
+  for (let i = 0; i < 6; i++) {
+    const angle = (i / 6) * Math.PI * 2;
+    fleur.append(a('a-sphere', {
+      radius: 0.06, ...SEGMENTS,
+      scale: '1 0.75 0.35',
+      position: (Math.cos(angle) * 0.065).toFixed(3) + ' ' + (Math.sin(angle) * 0.065).toFixed(3) + ' 0',
+      rotation: '0 0 ' + (i * 60),
+      material: MATIERE, color: couleur,
+    }));
+  }
+  fleur.append(a('a-sphere', {
+    radius: 0.042, ...SEGMENTS, scale: '1 1 0.7', position: '0 0 0.018',
+    material: MATIERE, color: couleur === COULEURS.jaune ? COULEURS.foret : COULEURS.jaune,
   }));
-  pivot.hauteur = hauteur;
+  return fleur;
+}
+
+// Une hampe florale : une tige inclinée, une fleur à son bout
+function hampe(longueur, inclinaison, couleur) {
+  const pivot = a('a-entity', { position: '0 0.27 0', rotation: '0 0 ' + inclinaison });
+  pivot.append(a('a-cylinder', {
+    radius: 0.012, height: longueur, position: '0 ' + (longueur / 2).toFixed(3) + ' 0',
+    'segments-radial': 6, material: MATIERE, color: COULEURS.foret,
+  }));
+  const fleur = fleur3d(couleur);
+  fleur.setAttribute('position', '0 ' + longueur.toFixed(3) + ' 0.03');
+  // La fleur reste face à la personne même quand sa tige penche
+  fleur.setAttribute('rotation', '0 0 ' + (-inclinaison));
+  pivot.append(fleur);
   return pivot;
 }
 
-// Le cerne d'une fleur déborde de 24 % : il faut en tenir compte pour que le
-// sommet d'une plante coiffée d'une fleur tombe quand même pile sur 1.
-const CERNE = 1.24;
-
-// Une fleur : un disque de la couleur de l'espèce posé sur un disque vert sombre
-// un peu plus grand. Ce cerne la détache du feuillage même quand l'état du sol
-// donne à celui-ci la même teinte — le ciste a des fleurs roses, et « sec »
-// colore le feuillage en terre cuite : sans cerne, ses fleurs s'y fondraient.
-function fleur(taille, x, y, z, couleur) {
-  const groupe = a('a-entity', {
-    position: x.toFixed(4) + ' ' + y.toFixed(4) + ' ' + z.toFixed(4),
+// couleurs : une couleur de fleur par espèce de la zone (trois au plus)
+function creerPlante(couleurs) {
+  const corps = a('a-entity', {
+    position: '0 0 ' + (RECUL * HAUTEUR_PLANTE).toFixed(4),
+    scale: HAUTEUR_PLANTE + ' ' + HAUTEUR_PLANTE + ' ' + HAUTEUR_PLANTE,
   });
-  groupe.append(a('a-circle', {
-    radius: 1,
-    scale: (taille / 2 * CERNE).toFixed(4) + ' ' + (taille / 2 * CERNE).toFixed(4) + ' 1',
-    material: PLAT, color: COULEURS.foret,
+
+  // La soucoupe, le pot évasé, sa collerette et le terreau
+  corps.append(a('a-cylinder', {
+    radius: 0.16, height: 0.025, position: '0 0.0125 0', 'segments-radial': 14,
+    material: MATIERE, color: SOUCOUPE,
   }));
-  const disque = a('a-circle', {
-    radius: 1,
-    scale: (taille / 2).toFixed(4) + ' ' + (taille / 2).toFixed(4) + ' 1',
-    position: '0 0 0.001',
-    material: PLAT, color: couleur,
-  });
-  groupe.append(disque);
-  groupe.disque = disque;
-  return groupe;
-}
-
-// ===== Les cinq silhouettes =====
-//
-// Toutes sont dessinées dans un carré de HAUTEUR 1, le sommet de la plante
-// touchant exactement y = 1. « l » est la largeur adulte rapportée à la hauteur
-// adulte (width_max_cm / height_max_cm). La mise à l'échelle se fait ensuite en
-// une fois dans creerPlante() : les hauteurs relatives entre espèces sont donc
-// exactement celles de l'API, sans qu'une silhouette dépasse plus qu'une autre.
-
-// Arbuste : un tronc court et un dôme de masses qui se chevauchent.
-// Chez nous : le Ciste de Crète, 100 cm, fleurs roses.
-function creerBuisson(l, couleurFleur) {
-  const plante = a('a-entity', {});
-  const feuillage = [], montures = [], fleurs = [];
-
-  plante.append(a('a-plane', {
-    width: l * 0.07, height: 0.45,
-    position: '0 0.22 0',
-    material: PLAT, color: COULEURS.foret,
+  corps.append(a('a-cone', {
+    'radius-bottom': 0.12, 'radius-top': 0.16, height: 0.2, position: '0 0.125 0',
+    'segments-radial': 14, material: MATIERE, color: TERRE_CUITE,
+  }));
+  corps.append(a('a-cylinder', {
+    radius: 0.175, height: 0.05, position: '0 0.245 0', 'segments-radial': 14,
+    material: MATIERE, color: TERRE_CUITE_CLAIRE,
+  }));
+  corps.append(a('a-cylinder', {
+    radius: 0.155, height: 0.012, position: '0 0.272 0', 'segments-radial': 14,
+    material: MATIERE, color: TERREAU,
   }));
 
-  // La masse principale est centrée à 0,66 et fait 0,68 de haut : son sommet
-  // tombe pile sur 1.
-  const masses = [
-    [l * 0.98, 0.68, 0, 0.66, 0.004],
-    [l * 0.62, 0.44, -l * 0.28, 0.42, 0.002],
-    [l * 0.58, 0.40, l * 0.30, 0.46, 0.006],
-  ];
-  for (const [ml, mh, mx, my, mz] of masses) {
-    const m = masse(ml, mh, mx, my, mz);
-    plante.append(m); feuillage.push(m);
+  // Neuf feuilles qui tournent autour du cœur d'un angle d'or (137,5°), la
+  // disposition des vraies plantes : aucune ne cache tout à fait la suivante.
+  // Les premières, plus longues, s'ouvrent davantage ; les dernières se dressent.
+  const montures = [];
+  for (let i = 0; i < 9; i++) {
+    const f = feuille3d(0.27, i * 137.5, -62 + i * 5, 0.44 - i * 0.018, 0.15);
+    corps.append(f);
+    montures.push(f);
   }
 
-  // Quelques feuilles en bordure : elles retombent quand le sol est sec
-  for (let i = 0; i < 4; i++) {
-    const cote = i % 2 === 0 ? -1 : 1;
-    const f = feuille(0.18, 0.09, cote * l * 0.42, 0.34 + i * 0.09, 0.008);
-    f.cote = cote;
-    plante.append(f); montures.push(f); feuillage.push(f.lame);
-  }
+  // Les hampes florales, au-dessus du feuillage : une par couleur
+  const tiges = [[0.62, 0], [0.5, 16], [0.54, -15]];
+  couleurs.slice(0, 3).forEach((couleur, i) => {
+    corps.append(hampe(tiges[i][0], tiges[i][1], couleur));
+  });
 
-  const rayon = l * 0.08;
-  for (const [fx, fy] of [[-l * 0.2, 0.74], [l * 0.24, 0.64], [0, 0.86 - rayon * CERNE]]) {
-    const o = fleur(rayon * 2, fx, fy, 0.012, couleurFleur);
-    plante.append(o); fleurs.push(o);
-  }
-
-  plante.feuillage = feuillage; plante.montures = montures; plante.fleurs = fleurs;
-  return plante;
-}
-
-// Tiges dressées coiffées d'une inflorescence ronde.
-// Chez nous : l'Euphorbe characias, 150 cm, bractées jaune-vert.
-function creerTouffe(l, couleurFleur) {
-  const plante = a('a-entity', {});
-  const feuillage = [], montures = [], fleurs = [];
-
-  const rayonTete = l * 0.15;
-  const nombre = 4;
-  for (let i = 0; i < nombre; i++) {
-    const part = nombre > 1 ? i / (nombre - 1) - 0.5 : 0; // de -0,5 à 0,5
-    // Les tiges hautes sont calculées pour que le sommet de leur capitule soit à 1
-    const hauteurTige = (i % 2 ? 1 : 0.82) - rayonTete * CERNE;
-    const t = tige(hauteurTige, l * 0.05, part * l * 0.5, (part * 24).toFixed(1), i * 0.003);
-    plante.append(t);
-
-    const cote = i % 2 === 0 ? -1 : 1;
-    const f = feuille(0.16, 0.055, 0, hauteurTige * 0.5, 0.002);
-    f.cote = cote;
-    t.append(f); montures.push(f); feuillage.push(f.lame);
-
-    const tete = fleur(rayonTete * 2, 0, hauteurTige, 0.004, couleurFleur);
-    t.append(tete); fleurs.push(tete);
-  }
-
-  plante.feuillage = feuillage; plante.montures = montures; plante.fleurs = fleurs;
-  return plante;
-}
-
-// Coussin bas surmonté de capitules sur tiges fines.
-// Chez nous : la Scabieuse de Crète, 80 cm, capitules bleu lavande.
-function creerCoussin(l, couleurFleur) {
-  const plante = a('a-entity', {});
-  const feuillage = [], montures = [], fleurs = [];
-
-  const masses = [
-    [l * 1.0, 0.46, 0, 0.2, 0.004],
-    [l * 0.6, 0.3, -l * 0.34, 0.14, 0.002],
-    [l * 0.56, 0.28, l * 0.36, 0.15, 0.006],
-  ];
-  for (const [ml, mh, mx, my, mz] of masses) {
-    const m = masse(ml, mh, mx, my, mz);
-    plante.append(m); feuillage.push(m);
-  }
-
-  const base = 0.16;          // les tiges partent du coussin, pas du sol
-  const rayonCapitule = l * 0.1;
-  const nombre = 4;
-  for (let i = 0; i < nombre; i++) {
-    const part = nombre > 1 ? i / (nombre - 1) - 0.5 : 0;
-    const hauteurTige = (i % 2 ? 1 : 0.84) - base - rayonCapitule * CERNE;
-    const t = tige(hauteurTige, l * 0.035, part * l * 0.56, (part * 20).toFixed(1), 0.008 + i * 0.002);
-    t.setAttribute('position',
-      (part * l * 0.56).toFixed(4) + ' ' + base + ' ' + (0.008 + i * 0.002).toFixed(4));
-    plante.append(t);
-
-    const capitule = fleur(rayonCapitule * 2, 0, hauteurTige, 0.002, couleurFleur);
-    t.append(capitule); fleurs.push(capitule);
-  }
-
-  plante.feuillage = feuillage; plante.montures = montures; plante.fleurs = fleurs;
-  return plante;
-}
-
-// Rosette basse et étalée : les succulentes du jardin
-function creerRosette(l, couleurFleur) {
-  const plante = a('a-entity', {});
-  const feuillage = [], montures = [], fleurs = [];
-
-  const base = 0.06;
-  const nombre = 7;
-  for (let i = 0; i < nombre; i++) {
-    const angle = -70 + (i / (nombre - 1)) * 140;
-    // La feuille du milieu est verticale : c'est elle qui atteint 1
-    const f = feuille(1 - base, l * 0.22, 0, base, 0.002 + i * 0.001);
-    f.setAttribute('rotation', '0 0 ' + angle.toFixed(1));
-    f.cote = angle < 0 ? -1 : 1;
-    f.fixe = true; // une rosette ne retombe pas : ses feuilles sont déjà étalées
-    plante.append(f); montures.push(f); feuillage.push(f.lame);
-  }
-
-  const o = fleur(l * 0.22, 0, 0.8, 0.01, couleurFleur);
-  plante.append(o); fleurs.push(o);
-
-  plante.feuillage = feuillage; plante.montures = montures; plante.fleurs = fleurs;
-  return plante;
-}
-
-// Haute et étroite : feuilles en glaive et une fleur au sommet, comme l'iris
-function creerHampe(l, couleurFleur) {
-  const plante = a('a-entity', {});
-  const feuillage = [], montures = [], fleurs = [];
-
-  const nombre = 3;
-  for (let i = 0; i < nombre; i++) {
-    const part = nombre > 1 ? i / (nombre - 1) - 0.5 : 0;
-    const f = feuille(0.72 + (i % 2) * 0.12, l * 0.34, part * l * 0.5, 0, 0.002 + i * 0.001);
-    f.cote = part < 0 ? -1 : 1;
-    plante.append(f); montures.push(f); feuillage.push(f.lame);
-  }
-
-  const rayon = l * 0.25;
-  const hauteurTige = 1 - rayon * CERNE;
-  const t = tige(hauteurTige, l * 0.12, 0, 0, 0.006);
-  plante.append(t);
-  const o = fleur(rayon * 2, 0, hauteurTige, 0.008, couleurFleur);
-  plante.append(o); fleurs.push(o);
-
-  plante.feuillage = feuillage; plante.montures = montures; plante.fleurs = fleurs;
-  return plante;
-}
-
-const SILHOUETTES = {
-  buisson: creerBuisson,
-  touffe: creerTouffe,
-  coussin: creerCoussin,
-  rosette: creerRosette,
-  hampe: creerHampe,
-};
-
-// Fabrique la plante correspondant à une fiche d'espèce. Si l'API n'a pas
-// répondu pour cette espèce, on retombe sur la touffe, qui convient à tout.
-// L'entité rendue est un conteneur : sa mise à l'échelle sert au rang du massif,
-// celle de la silhouette qu'il porte sert à la taille adulte et à l'affaissement.
-function creerPlante(espece) {
-  const forme = formeDe(espece);
-  const construire = SILHOUETTES[forme] || creerTouffe;
-  const { hauteur, largeur } = tailleDe(espece);
-
-  const silhouette = construire(largeur / hauteur, couleurFleurDe(espece));
-  silhouette.setAttribute('scale', hauteur.toFixed(4) + ' ' + hauteur.toFixed(4) + ' 1');
+  // La zone à toucher : une boîte invisible qui englobe toute la plante
+  const cible = a('a-box', {
+    class: 'cliquable',
+    width: 0.9, height: 1, depth: 0.8, position: '0 0.5 0',
+    material: 'opacity: 0; transparent: true; depthWrite: false',
+  });
+  corps.append(cible);
 
   const plante = a('a-entity', {});
-  plante.append(silhouette);
-  plante.silhouette = silhouette;
-  plante.hauteur = hauteur;
-  plante.forme = forme;
-  plante.feuillage = silhouette.feuillage;
-  plante.montures = silhouette.montures;
-  plante.fleurs = silhouette.fleurs;
+  plante.append(corps);
+  plante.corps = corps;
+  plante.cible = cible;
+  plante.montures = montures;
   return plante;
 }
 
@@ -476,28 +330,22 @@ function creerAncre(cible) {
 // ===== La mise à jour du décor avec les vraies mesures =====
 
 // Le feuillage prend la couleur de l'état et s'affaisse quand le sol est sec.
-// Les fleurs gardent la couleur de leur espèce : elles disent qui est la plante,
-// pas comment elle va. C'est la seule chose que le végétal raconte, et elle
-// vient de soil_status.state.
+// Les fleurs gardent la couleur de leur espèce : elles disent qui pousse dans
+// la zone, pas comment va le sol. C'est la seule chose que le végétal raconte,
+// et elle vient de soil_status.state.
 function majVegetal(plante, etat, couleur) {
   const sec = etat === 'dry';
 
-  plante.feuillage.forEach((noeud, i) => {
-    // Une masse sur trois reste en vert sombre, comme les feuillages du dessin
-    noeud.setAttribute('color', i % 3 === 2 ? COULEURS.foret : couleur);
+  plante.montures.forEach((monture, i) => {
+    // Une feuille sur trois reste en vert sombre : le feuillage garde du relief
+    monture.lame.setAttribute('color', i % 3 === 2 ? COULEURS.foret : couleur);
+    // Sol sec : chaque feuille retombe de 60° de plus que sa position habituelle
+    monture.pivot.setAttribute('rotation', '0 0 ' + (monture.inclinaison - (sec ? 60 : 0)));
   });
 
-  for (const monture of plante.montures) {
-    if (monture.fixe) continue;
-    const angle = monture.cote * (sec ? -118 : -38);
-    monture.setAttribute('rotation', '0 0 ' + angle);
-  }
-
-  // La plante se tasse un peu quand elle a soif. L'échelle est posée sur la
-  // silhouette, pas sur le conteneur, qui porte déjà celle du rang du massif.
-  const h = plante.hauteur;
-  plante.silhouette.setAttribute('scale',
-    h.toFixed(4) + ' ' + (h * (sec ? 0.86 : 1)).toFixed(4) + ' 1');
+  // La plante se tasse un peu quand elle a soif
+  const h = HAUTEUR_PLANTE;
+  plante.corps.setAttribute('scale', h + ' ' + (h * (sec ? 0.88 : 1)).toFixed(4) + ' ' + h);
 }
 
 function majJauge(jauge, sol) {
@@ -529,44 +377,32 @@ function majJauge(jauge, sol) {
   curseur.setAttribute('position', x.toFixed(4) + ' 0 0.006');
 }
 
-// Pose une plante par plant de la zone, chacune avec la silhouette de son espèce,
-// en un rang si elles tiennent, en deux rangs au-delà de cinq : le tracker fait
-// 10 cm, un rang de dix plantes se chevaucherait. Le rang du fond est plus petit
-// et plus haut, comme dans un massif.
-function peuplerJardin(decor, plants, especes) {
-  if (decor.plantes.length || !plants.length) return;
+// Pose la plante de la zone, une seule fois : au premier passage devant le
+// tracker. Ses fleurs prennent les couleurs des espèces de la zone, sans
+// doublon (deux plants de la même espèce donnent une seule fleur de plus).
+function poserPlante(decor, especes, cible) {
+  if (decor.plantes.length) return;
 
-  const deuxRangs = plants.length > 5;
-  const coupe = deuxRangs ? Math.ceil(plants.length / 2) : plants.length;
-  const rangs = deuxRangs
-    ? [{ de: 0, a: coupe, y: -0.30, z: 0.015, echelle: 0.74 },
-       { de: coupe, a: plants.length, y: -0.46, z: 0.035, echelle: 1 }]
-    : [{ de: 0, a: plants.length, y: -0.46, z: 0.025, echelle: 1 }];
-
-  for (const rang of rangs) {
-    const nombre = rang.a - rang.de;
-    const pas = nombre > 1 ? 0.64 / (nombre - 1) : 0;
-    for (let i = 0; i < nombre; i++) {
-      const indice = rang.de + i;
-      const x = nombre > 1 ? -0.32 + i * pas : 0;
-      const plante = creerPlante(especes[indice]);
-      plante.setAttribute('position',
-        x.toFixed(3) + ' ' + rang.y + ' ' + (rang.z + i * 0.003).toFixed(3));
-      plante.setAttribute('scale', rang.echelle + ' ' + rang.echelle + ' 1');
-      plante.code = plants[indice].code;
-      decor.jardin.append(plante);
-      decor.plantes.push(plante);
-    }
-  }
+  const couleurs = [...new Set(especes.map(couleurFleurDe))];
+  const plante = creerPlante(couleurs.length ? couleurs : [COULEURS.violet]);
+  // Le pied du pot au bas du tracker, la plante centrée
+  plante.setAttribute('position', '0 -0.52 0.02');
+  // Toucher la plante ouvre la fiche de la zone en plein écran. Elle lit les
+  // dernières mesures reçues, pas celles du premier passage.
+  plante.cible.addEventListener('click', () => ouvrirFiche(decor.plants, decor.especes, cible));
+  decor.jardin.append(plante);
+  decor.plantes.push(plante);
 }
 
-function majDecor(ancre, plants, especes) {
+function majDecor(ancre, plants, especes, cible) {
   if (!ancre.decor) return;
   const premier = plants[0];
   const etat = etatDe(premier);
   const couleur = COULEUR_ETAT[etat] || COULEUR_ETAT.unknown;
 
-  peuplerJardin(ancre.decor, plants, especes);
+  ancre.decor.plants = plants;
+  ancre.decor.especes = especes;
+  poserPlante(ancre.decor, especes, cible);
   for (const plante of ancre.decor.plantes) majVegetal(plante, etat, couleur);
 
   majJauge(ancre.decor.jauge, premier.soil_status);
@@ -597,54 +433,103 @@ function sansAccents(texte) {
   return texte.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[–—]/g, '-');
 }
 
-// ===== Le panneau HTML =====
+// ===== La fiche en plein écran =====
+//
+// Elle ne s'ouvre que quand on touche la plante : le reste du temps, rien ne
+// couvre l'image de la caméra. C'est un <dialog> : le navigateur gère le plein
+// écran modal, la touche Échap et le retour du focus sans une ligne de plus.
 
-let visible = null; // le tracker affiché en ce moment
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet',
+  'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
-async function trackerTrouve(cible, ancre) {
-  visible = cible;
-  statut.hidden = true;
+// Ce que la fiche botanique dit de l'espèce, en lignes « clé : valeur »
+function lignesEspece(espece) {
+  if (!espece) return [];
+  const soin = espece.care || {};
+  const lignes = [];
+  const f = espece.flowering;
+  if (f && f.start_month && f.end_month) {
+    lignes.push(['Floraison', 'de ' + MOIS[f.start_month - 1] + ' à ' + MOIS[f.end_month - 1]]);
+  }
+  if (espece.flower_colors) lignes.push(['Fleurs', espece.flower_colors]);
+  if (espece.height_max_cm) {
+    lignes.push(['Taille adulte', espece.height_max_cm + ' cm de haut' +
+      (espece.width_max_cm ? ', ' + espece.width_max_cm + ' cm de large' : '')]);
+  }
+  if (soin.exposure) lignes.push(['Exposition', soin.exposure]);
+  if (soin.water_needs) lignes.push(['Besoins en eau', soin.water_needs]);
+  if (soin.drought_tolerance) lignes.push(['Résistance à la sécheresse', soin.drought_tolerance]);
+  return lignes;
+}
+
+function ouvrirFiche(plants, especes, cible) {
   const notre = cible.tracker.slug === MON_TRACKER;
 
-  // Le titre s'affiche tout de suite, avant même que l'API ait répondu
+  const tete = el('div', 'fiche-tete');
   const titre = el('p', 'panneau-titre');
   titre.dataset.notre = notre ? 'oui' : 'non';
   titre.append(
     el('em', null, notre ? 'Notre zone' : 'Autre groupe'),
     el('span', null, cible.tracker.name),
   );
-  panneau.replaceChildren(titre);
-  panneau.hidden = false;
+  const fermer = el('button', 'fiche-fermer', 'Fermer');
+  fermer.type = 'button';
+  fermer.addEventListener('click', () => panneau.close());
+  tete.append(titre, fermer);
+
+  // D'abord le sol, commun à toute la zone ; puis chaque plant avec son espèce
+  const corps = el('div', 'fiche-corps');
+  corps.append(creerBlocSol(plants[0]));
+
+  plants.forEach((plant, i) => {
+    const espece = especes[i];
+    const bloc = el('section', 'fiche-plant');
+    bloc.append(creerCarte(plant));
+
+    const lignes = lignesEspece(espece);
+    if (lignes.length || (espece && espece.summary)) {
+      const infos = el('div', 'fiche-espece');
+      if (espece && espece.summary) infos.append(el('p', 'fiche-resume', espece.summary));
+      const liste = el('dl', 'pli-liste');
+      for (const [cle, valeur] of lignes) liste.append(el('dt', null, cle), el('dd', null, valeur));
+      infos.append(liste);
+      bloc.append(infos);
+    }
+    corps.append(bloc);
+  });
+
+  panneau.replaceChildren(tete, corps);
+  if (!panneau.open) panneau.showModal();
+  panneau.scrollTop = 0;
+}
+
+// ===== Le suivi des trackers =====
+
+let visible = null; // le tracker visé en ce moment
+
+async function trackerTrouve(cible, ancre) {
+  visible = cible;
+  statut.textContent = 'Touchez la plante pour ouvrir la fiche';
 
   const plants = await lirePlants(cible.plants);
-  // Le temps que l'API réponde, on a pu viser un autre tracker : sans ce test,
-  // le panneau afficherait les plants du précédent.
+  // Le temps que l'API réponde, on a pu viser un autre tracker
   if (visible !== cible || !plants.length) return;
 
-  // Le panneau n'attend pas la botanique : il s'affiche avec les mesures
-  panneau.append(creerBlocSol(plants[0]));
-
-  const bloc = el('section', 'plants');
-  bloc.append(el('h2', 'plants-titre', plants.length > 1 ? 'Les plants' : 'Le plant'));
-  const grille = el('div', 'grille');
-  grille.append(...plants.map(creerCarte));
-  bloc.append(grille);
-  panneau.append(bloc);
-
-  // Les fiches d'espèce donnent le port de chaque plante. Elles sont en cache :
-  // au deuxième passage devant le même tracker, il n'y a plus de requête.
+  // Les fiches d'espèce donnent la taille et la couleur de chaque plante. Elles
+  // sont en cache : au deuxième passage devant le même tracker, plus de requête.
   const especes = await lireEspeces(plants);
   if (visible !== cible) return;
 
-  // Le décor 3D et le panneau lisent la même fiche : ils ne peuvent pas diverger
-  majDecor(ancre, plants, especes);
+  // Le décor 3D et la fiche lisent les mêmes données : ils ne peuvent pas diverger
+  majDecor(ancre, plants, especes, cible);
 }
 
+// Perdre le tracker ne ferme pas une fiche ouverte : on la lit en baissant le
+// téléphone, et elle disparaîtrait au moment où l'on commence à lire.
 function trackerPerdu(cible) {
   if (visible !== cible) return;
   visible = null;
-  panneau.hidden = true;
-  statut.hidden = false;
+  statut.textContent = 'Visez un tracker du jardin';
 }
 
 scene.addEventListener('arError', () => {

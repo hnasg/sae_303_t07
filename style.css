@@ -98,6 +98,30 @@ body {
 .pilule:hover { background: var(--blanc); }
 .pilule--active, .pilule--active:hover { background: var(--foret); color: var(--blanc); }
 
+/* Le bouton « Menu » : caché tant que les onglets tiennent en ligne */
+.menu-bouton {
+  display: none; align-items: center; gap: 8px;
+  padding: 10px 18px; border: none; border-radius: var(--rayon-petit);
+  background: var(--cadre-fond); color: var(--encre);
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.menu-bouton::after { content: "▾"; font-size: 12px; transition: transform .15s; }
+.menu-bouton[aria-expanded="true"] { background: var(--foret); color: var(--blanc); }
+.menu-bouton[aria-expanded="true"]::after { transform: rotate(180deg); }
+.menu-bouton:focus-visible, .pilule:focus-visible { outline: 2.5px solid var(--encre); outline-offset: 2px; }
+
+/* Repliée : le logo à gauche, le bouton à droite, et les onglets en liste
+   déroulante sous le bouton, par-dessus la page. */
+.nav--replie { display: flex; justify-content: space-between; }
+.nav--replie .menu-bouton { display: inline-flex; }
+.nav--replie .nav-pilules {
+  display: none; position: absolute; top: calc(100% + 6px); right: 0;
+  flex-direction: column; align-items: stretch; gap: 4px;
+  min-width: 210px; padding: 6px; overflow: visible;
+}
+.nav--replie.nav--ouvert .nav-pilules { display: flex; }
+.nav--replie .pilule { padding: 12px 16px; font-size: 15px; }
+
 
 /* ============================================================
    En-tête
@@ -560,8 +584,6 @@ body {
 
 @media (max-width: 700px) {
   :root { --cadre: 7px; }
-  .nav { display: flex; flex-wrap: wrap; justify-content: space-between; }
-  .nav-pilules { order: 3; width: 100%; }
   /* Sur téléphone la bascule prend toute la largeur : la fenêtre perd alors
      ses deux coins du haut, et il n'y a plus d'arrondi rentrant. */
   .bascule { align-self: stretch; }
@@ -609,14 +631,42 @@ body {
 }
 #statut[hidden] { display: none; }
 
-/* Le panneau AR est une fenêtre du dessin, posée sur la caméra */
+/* La fiche d'une plante : un <dialog> en plein écran, ouvert quand on touche
+   la plante en 3D. Fond opaque : elle recouvre entièrement la caméra. */
 #panneau {
-  position: fixed; z-index: 5; left: 10px; right: 10px; bottom: 10px;
-  max-height: 54vh; overflow: auto;
-  padding: var(--cadre); border-radius: var(--rayon);
+  position: fixed; inset: 0; z-index: 10;
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; border: none; overflow: auto;
+  padding: max(14px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));
   background: var(--cadre-fond); color: var(--encre);
 }
-#panneau[hidden] { display: none; }
+#panneau::backdrop { background: var(--foret); }
+
+.fiche-tete {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  max-width: 640px; margin: 0 auto 10px;
+}
+.fiche-tete .panneau-titre { margin: 0; min-width: 0; }
+.fiche-fermer {
+  flex: none; padding: 10px 18px; border: none; border-radius: 6px;
+  background: var(--foret); color: var(--blanc);
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.fiche-fermer:focus-visible { outline: 2.5px solid var(--encre); outline-offset: 2px; }
+.fiche-corps { display: flex; flex-direction: column; gap: 10px; max-width: 640px; margin: 0 auto; }
+/* Un plant : sa carte, et juste dessous ce que dit la fiche de son espèce */
+.fiche-plant { display: flex; flex-direction: column; gap: 6px; }
+#panneau .fiche-corps .carte { padding: 16px 18px; }
+#panneau .fiche-corps .carte-nom { font-size: 20px; }
+#panneau .fiche-corps .carte-espece { font-size: 13.5px; }
+#panneau .fiche-corps .carte-latin, #panneau .fiche-corps .carte-lieu { font-size: 12.5px; }
+.fiche-espece {
+  padding: clamp(12px, 3vw, 16px); border-radius: var(--rayon-petit); background: var(--blanc);
+}
+.fiche-resume { margin: 0 0 12px; font-size: 13.5px; line-height: 1.5; color: var(--encre); }
+.fiche-espece .pli-liste { margin: 0; }
+/* Des valeurs longues (« bleu lavande, mauve, rose violacé ») : alignées à gauche */
+.fiche-espece .pli-liste dd { text-align: left; }
 
 .panneau-titre {
   display: flex; align-items: center; gap: 8px;
@@ -687,17 +737,15 @@ body {
   font-size: 11px; color: var(--encre-doux);
 }
 
-#panneau .plants { margin-top: 10px; }
 #panneau .plants-titre {
   margin: 0 2px 7px; font-size: 10.5px; font-weight: 700; letter-spacing: .1em;
   text-transform: uppercase; color: var(--encre-doux);
 }
-#panneau .grille { grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr)); }
 #panneau .carte { padding: 10px 12px; }
 #panneau .carte-nom { font-size: 14px; }
 #panneau .carte-espece { font-size: 11.5px; }
 #panneau .carte-latin, #panneau .carte-lieu { font-size: 10.5px; }
-#panneau .carte-code { display: none; }
+/* Le code du plant (CIS-02) reste affiché : la fiche a toute la place */
 
 /* ============================================================
    Le décor végétal
@@ -710,6 +758,8 @@ body {
    il n'y a plus de vide à meubler, elles disparaissent. */
 .deco { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .nav, .accueil, .grille-cartes { position: relative; z-index: 1; }
+/* La barre passe devant le contenu : son menu déroulant s'y pose par-dessus */
+.nav { z-index: 3; }
 
 /* Posées par la droite, et dimensionnées en largeur seulement : chaque SVG
    garde ses propres proportions. */

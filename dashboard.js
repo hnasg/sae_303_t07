@@ -482,6 +482,55 @@ function montrerOnglet() {
 }
 window.addEventListener('hashchange', montrerOnglet);
 
+// ===== Le menu déroulant =====
+// Les onglets restent en ligne tant qu'ils tiennent, centrés entre le logo et
+// le bord. Sinon ils passent dans un menu « Menu ». On mesure la place réelle
+// plutôt que de fixer une largeur d'écran : la taille du texte varie d'un
+// téléphone à l'autre, et l'utilisateur peut l'agrandir.
+
+const nav = document.querySelector('.nav');
+const menuBouton = document.querySelector('.menu-bouton');
+const menuOnglets = document.querySelector('#menu-onglets');
+const logo = nav.querySelector('.logo');
+
+function ouvrirMenu(oui) {
+  nav.classList.toggle('nav--ouvert', oui);
+  menuBouton.setAttribute('aria-expanded', oui ? 'true' : 'false');
+}
+
+function ajusterMenu() {
+  // On mesure toujours la barre dépliée : repliée, elle n'a plus de largeur.
+  // Les deux changements de classe ont lieu dans la même image : aucun clignotement.
+  nav.classList.remove('nav--replie');
+  const besoin = menuOnglets.scrollWidth;
+  // Centrés, les onglets ont la place laissée par le logo… des deux côtés
+  const place = nav.clientWidth - 2 * (logo.offsetWidth + 10);
+  const replie = besoin > place;
+  nav.classList.toggle('nav--replie', replie);
+  if (!replie) ouvrirMenu(false);
+}
+
+menuBouton.addEventListener('click', () => ouvrirMenu(!nav.classList.contains('nav--ouvert')));
+// Choisir un onglet referme le menu
+menuOnglets.addEventListener('click', (evenement) => {
+  if (evenement.target.closest('.pilule')) ouvrirMenu(false);
+});
+// Échap ou un clic ailleurs le referment aussi
+document.addEventListener('keydown', (evenement) => {
+  if (evenement.key === 'Escape' && nav.classList.contains('nav--ouvert')) {
+    ouvrirMenu(false);
+    menuBouton.focus();
+  }
+});
+document.addEventListener('click', (evenement) => {
+  if (!nav.contains(evenement.target)) ouvrirMenu(false);
+});
+
+window.addEventListener('resize', ajusterMenu);
+ajusterMenu();
+// Les polices peuvent arriver après le premier calcul et élargir les onglets
+if (document.fonts) document.fonts.ready.then(ajusterMenu);
+
 // La fiche Permittivité remplit le premier écran : le CSS a besoin de savoir
 // où commence le contenu, sous le menu et le titre (variable --haut-entete).
 function mesurerEntete() {

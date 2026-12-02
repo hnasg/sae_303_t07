@@ -16,14 +16,18 @@
       mindar-image="autoStart: false; uiScanning: no; maxTrack: 1"
       embedded color-space="sRGB" renderer="colorManagement: true"
       vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
-      <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+      <!-- cursor + raycaster : un toucher sur l'écran vise ce qui est dessous dans la
+           scène 3D. Seules les zones .cliquable des plantes y réagissent. -->
+      <a-camera position="0 0 0" look-controls="enabled: false"
+        cursor="fuse: false; rayOrigin: mouse" raycaster="objects: .cliquable; far: 10000"></a-camera>
       <!-- Une ancre par tracker du pack : ar.js les crée à partir de l'API -->
     </a-scene>
   </div>
 
   <a class="retour" href="index.html">← Tableau de bord</a>
   <p id="statut">Chargement…</p>
-  <aside id="panneau" hidden></aside>
+  <!-- La fiche d'une plante, en plein écran, ouverte quand on la touche -->
+  <dialog id="panneau" aria-label="Fiche de la plante"></dialog>
 
   <script src="commun.js"></script>
   <script src="ar.js"></script>

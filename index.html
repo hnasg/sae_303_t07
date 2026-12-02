@@ -24,7 +24,10 @@
          ouvre le mode AR, qui est une autre page. -->
     <nav class="nav" aria-label="Navigation principale">
       <span class="logo">T07</span>
-      <div class="nav-pilules">
+      <!-- Quand les onglets ne tiennent pas sur la largeur, ils passent dans ce
+           menu déroulant (dashboard.js décide, en mesurant la place). -->
+      <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="menu-onglets">Menu</button>
+      <div class="nav-pilules" id="menu-onglets">
         <a class="pilule pilule--active" href="#tableau" data-onglet="tableau" aria-current="page">Dashboard</a>
         <a class="pilule" href="#donnees" data-onglet="donnees">Données</a>
         <a class="pilule" href="#plantes" data-onglet="plantes">Plantes</a>
