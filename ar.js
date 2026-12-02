@@ -6,10 +6,13 @@ const panneau = document.querySelector('#panneau');
 // Elle est volontairement plus lumineuse que celle du tableau de bord : ces
 // aplats sont posés sur l'image de la caméra, pas sur du blanc.
 const COULEURS = {
-  foret: '#1d3a2b',        // le vert sombre : tiges, cernes, bandeaux
+  foret: '#1d3a2b',        // le vert sombre : tiges et feuilles d'ombre
   feuille: '#3f8f63',      // le vert du feuillage au repos
   feuilleClaire: '#8dbfa3', // les plages claires sur le vert sombre
-  vert: '#277a4d',        // le bandeau de notre tracker (blanc dessus : 5,3:1)
+  // Les bandeaux et la jauge reprennent la palette du site : le violet du
+  // bandeau, et le bleu cobalt pour signaler notre zone. Le vert reste au végétal.
+  prune: '#4b2a86',       // le violet des bandeaux et du fond de la jauge (blanc dessus : 10,6:1)
+  accent: '#3563e9',      // le bandeau de notre tracker, en cobalt (blanc dessus : 5,1:1)
   violet: '#7a63c8',      // les fleurs bleues et violettes
   rose: '#c4466f',        // les fleurs roses et rouges
   jaune: '#e8c23d',       // les fleurs jaunes
@@ -250,7 +253,7 @@ function creerJauge3d() {
 
   jauge.append(a('a-plane', {
     width: LARGEUR_JAUGE, height: 0.075,
-    material: PLAT, color: COULEURS.foret,
+    material: PLAT, color: COULEURS.prune,
   }));
 
   const bonne = a('a-plane', {
@@ -283,7 +286,7 @@ function creerAncre(cible) {
   // --- le bandeau de titre, au-dessus du tracker ---
   ancre.append(a('a-plane', {
     width: 1, height: 0.25, position: '0 0.65 0',
-    material: PLAT, color: notre ? COULEURS.vert : COULEURS.foret,
+    material: PLAT, color: notre ? COULEURS.accent : COULEURS.prune,
   }));
   ancre.append(a('a-text', {
     value: sansAccents(notre ? cible.tracker.name : cible.tracker.group),
@@ -308,10 +311,10 @@ function creerAncre(cible) {
 
   // Le texte de la valeur est posé sur l'image de la caméra : sans fond opaque,
   // il se lirait par-dessus ce que filme l'objectif, donc par-dessus n'importe
-  // quoi. Le bandeau vert sombre lui garantit 12,4:1 en toutes circonstances.
+  // quoi. Le bandeau violet lui garantit 10,6:1 en toutes circonstances.
   ancre.append(a('a-plane', {
     width: 0.86, height: 0.125, position: '0 -0.75 0.015',
-    material: PLAT, color: COULEURS.foret,
+    material: PLAT, color: COULEURS.prune,
   }));
   const valeur = a('a-text', {
     value: '...', align: 'center', width: 0.8, 'wrap-count': 26,
