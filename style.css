@@ -177,7 +177,7 @@ body {
   border-radius: 10px 10px 0 0;
   background: none; color: var(--gris);
   font: inherit; font-size: clamp(16px, 1.5vw, 20px); font-weight: 500;
-  white-space: nowrap; cursor: pointer;
+  min-width: 0; overflow-wrap: anywhere; cursor: pointer;
   transition: color .15s;
 }
 .bascule-bouton:hover { color: var(--pervenche); }
@@ -391,7 +391,11 @@ body {
   display: flex; gap: clamp(2px, .55vw, 10px); margin: 12px 54px 0 34px;
   font-size: 13px; color: var(--gris); font-variant-numeric: tabular-nums;
 }
-.barres-axe span { flex: 1; text-align: center; white-space: nowrap; }
+/* Chaque heure est centrée sur sa colonne, même plus large qu'elle ; aux deux
+   bouts, elle se range vers l'intérieur au lieu de dépasser de l'écran. */
+.barres-axe span { flex: 1; min-width: 0; display: flex; justify-content: center; white-space: nowrap; }
+.barres-axe span:first-child { justify-content: flex-start; }
+.barres-axe span:last-child { justify-content: flex-end; }
 /* La mesure choisie, en toutes lettres, en légende sous le graphique */
 .barres-detail {
   margin: 22px 0 0; padding: 18px 190px 0 0; border-top: 1px solid var(--filet);
@@ -509,7 +513,7 @@ body {
 }
 .c--conductivite .cadran-centre { padding: 0 24%; }
 .c--conductivite .cadran-centre strong { font-size: clamp(16px, 8cqi, 28px); }
-.c--conductivite .cadran-centre span { font-size: clamp(9px, 4.2cqi, 13px); line-height: 1.3; text-wrap: balance; }
+.c--conductivite .cadran-centre span { font-size: clamp(12px, 4.2cqi, 13px); line-height: 1.3; text-wrap: balance; }
 .c--conductivite .zone-resume { grid-area: resume; align-items: flex-start; }
 .c--conductivite .verdict-titre { margin-top: 0; }
 .c--conductivite .cond-pied { grid-area: pied; margin-top: 16px; }
@@ -557,7 +561,7 @@ body {
 .carte-latin { margin: 1px 0 0; font-style: italic; font-size: 13px; color: var(--gris); }
 .carte-lieu { margin: 10px 0 0; font-size: 12.5px; color: var(--gris); }
 .carte-code {
-  margin: 6px 0 0; font-family: var(--code); font-size: 11px; letter-spacing: .08em;
+  margin: 6px 0 0; font-family: var(--code); font-size: 12px; letter-spacing: .08em;
   color: var(--magenta);
 }
 
@@ -570,7 +574,7 @@ body {
   margin-top: auto; padding-top: 14px; border-top: 1px solid var(--filet);
   font-size: clamp(13px, 2vh, 16px); color: var(--pervenche);
 }
-.onglet--plantes .carte-code { font-size: clamp(11px, 1.6vh, 13px); }
+.onglet--plantes .carte-code { font-size: clamp(12px, 1.6vh, 13px); }
 .grille--plantes { gap: clamp(12px, 1.4vw, 20px); }
 .carte-illu {
   flex: 1; min-height: 0; margin: 16px 0;
@@ -583,7 +587,7 @@ body {
 .plantes-groupe + .plantes-groupe { margin-top: clamp(18px, 3vh, 30px); }
 .plantes-titre {
   margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .12em;
-  text-transform: uppercase; color: var(--violet);
+  text-transform: uppercase; color: var(--gris);
 }
 /* Le dessin garde une hauteur lisible, puisque la page défile de toute façon */
 .onglet--plantes .grille--plantes .carte-illu { min-height: clamp(150px, 30vh, 280px); }
@@ -597,7 +601,7 @@ body {
 .onglet--plantes .grille--jardin .carte-espece { font-size: 13px; }
 .onglet--plantes .grille--jardin .carte-latin { font-size: 12.5px; }
 .onglet--plantes .grille--jardin .carte-lieu { padding-top: 10px; font-size: 12.5px; }
-.onglet--plantes .grille--jardin .carte-code { font-size: 11px; }
+.onglet--plantes .grille--jardin .carte-code { font-size: 12px; }
 
 /* ============================================================
    Écrans plus étroits
@@ -641,6 +645,84 @@ body {
   .carte-illu { min-height: 150px; }
 }
 
+
+/* ============================================================
+   Responsive générique : tous les écrans, surtout les téléphones
+   ============================================================
+
+   Le piège des téléphones : si un seul élément est plus large que l'écran,
+   le navigateur dézoome TOUTE la page pour le faire tenir, et tout devient
+   minuscule. Ça arrive surtout quand la personne a agrandi le texte dans les
+   réglages de son téléphone : Chrome agrandit alors la page entière, ce qui
+   revient à un écran très étroit (360 px à 150 % = 240 px pour le site).
+   Le site est donc conçu pour tenir dès 240 px de large, et il a en plus un
+   filet de sécurité. */
+
+/* Le filet de sécurité : rien ne peut élargir la page au-delà de l'écran */
+html { overflow-x: hidden; }
+@supports (overflow: clip) {
+  html { overflow-x: visible; }
+  html, body { overflow-x: clip; }
+}
+/* Aucune image ni aucun dessin plus large que son conteneur */
+img, svg, video, canvas { max-width: 100%; }
+/* Un mot très long (un identifiant de sonde…) passe à la ligne plutôt que de dépasser */
+h1, h2, h3, p, dd, dt, li, summary { overflow-wrap: break-word; }
+
+/* --- Téléphones --- */
+@media (max-width: 700px) {
+  /* Aucun texte sous 12 px, et les petites capitales passent à 13 px */
+  .accueil-sur, .c-titre, .verdict-mesure, .plantes-titre { font-size: 13px; }
+  .carte-code, .onglet--plantes .carte-code, .onglet--plantes .grille--jardin .carte-code { font-size: 12px; }
+  .barres-axe, .grille-valeur, .bande-borne { font-size: 12px; }
+  .carte-latin, .carte-lieu,
+  .onglet--plantes .grille--jardin .carte-latin,
+  .onglet--plantes .grille--jardin .carte-lieu { font-size: 13.5px; }
+  .c--conductivite .cadran-centre span { font-size: clamp(12px, 4.2cqi, 13px); }
+
+  /* Des cibles assez grandes pour le doigt : 44 px de haut au minimum */
+  .menu-bouton, .vue-bouton, .fiche-fermer { min-height: 44px; }
+  .bascule-bouton { min-height: 50px; }
+  .nav--replie .pilule { padding-top: 13px; padding-bottom: 13px; }
+
+  /* Les pastilles et la tendance peuvent passer à la ligne */
+  .pastille, .tendance { white-space: normal; }
+  /* Le menu déroulant ne dépasse jamais de l'écran */
+  .nav--replie .nav-pilules { max-width: calc(100vw - 24px); }
+}
+
+/* --- Petits téléphones (et texte agrandi) --- */
+@media (max-width: 380px) {
+  body { padding-left: 12px; padding-right: 12px; }
+  .logo { padding: 7px 13px; font-size: 17px; }
+  .menu-bouton { padding: 10px 14px; }
+  .accueil h1 { font-size: 26px; }
+  .c-entete { padding-left: 14px; padding-right: 14px; }
+  .c-contenu { padding-left: 14px; padding-right: 14px; }
+  .bascule-bouton { padding-left: 8px; padding-right: 8px; font-size: 15px; }
+  .verdict-valeur { font-size: 52px; }
+  .barres-piste, .barres-axe { margin-left: 24px; margin-right: 44px; }
+  .resume-liste div { flex-wrap: wrap; }
+  .resume-liste dd { text-align: left; }
+}
+
+/* Sous 480 px, une heure sur deux seulement sous les barres : toutes les
+   8 h au lieu de toutes les 4 h, sinon les étiquettes se touchent.
+   Les heures affichées sont aux colonnes 0, 4, 8… : on masque 4, 12, 20. */
+@media (max-width: 480px) {
+  .barres-axe span:nth-child(8n+5) { visibility: hidden; }
+}
+
+/* --- Téléphones tenus à l'horizontale : peu de hauteur --- */
+@media (max-height: 500px) and (orientation: landscape) {
+  body { padding-top: 10px; padding-bottom: 14px; }
+  .bandeau, .nav { margin-bottom: 14px; }
+  /* Plus question de remplir l'écran : on laisse la page défiler */
+  .c--permittivite { min-height: 0; }
+  .vue { min-height: 230px; }
+  .verdict-valeur, .c--permittivite .verdict-valeur { font-size: 52px; }
+  .onglet--plantes .grille--plantes .carte-illu { min-height: 140px; }
+}
 /* ============================================================
    Mode AR
    ============================================================ */
@@ -708,7 +790,7 @@ body {
   margin: 0 2px 8px; font-size: 14px; font-weight: 700; color: var(--pervenche);
 }
 .panneau-titre em {
-  font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: .08em;
+  font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: .08em;
   text-transform: uppercase; padding: 4px 8px; border-radius: 3px;
   background: var(--vert); color: var(--blanc);
 }
@@ -728,14 +810,14 @@ body {
   font-size: 15px; font-weight: 700;
   background: var(--etat); color: var(--etat-texte);
 }
-#panneau .sol-phrase { margin: 8px 0 0; font-size: 13px; color: var(--pervenche); }
+#panneau .sol-phrase { margin: 8px 0 0; font-size: 14.5px; color: var(--pervenche); }
 #panneau .sol-chiffre { text-align: right; }
 #panneau .sol-chiffre strong {
   display: block; font-size: 36px; font-weight: 600; line-height: 1;
   letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--blanc);
 }
 #panneau .sol-chiffre span {
-  display: block; margin-top: 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .1em;
+  display: block; margin-top: 4px; font-size: 12px; font-weight: 700; letter-spacing: .1em;
   text-transform: uppercase; color: var(--gris);
 }
 
@@ -750,7 +832,7 @@ body {
 }
 #panneau .jauge-echelle {
   display: flex; justify-content: space-between; gap: 8px;
-  margin-top: 8px; font-size: 11px; color: var(--gris);
+  margin-top: 8px; font-size: 12.5px; color: var(--gris);
   font-variant-numeric: tabular-nums;
 }
 #panneau .jauge-plage { color: var(--vert-texte); }
@@ -764,7 +846,7 @@ body {
   display: block; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums;
   color: var(--pervenche);
 }
-#panneau .tuile-nom { display: block; margin-top: 2px; font-size: 11px; color: var(--gris); }
+#panneau .tuile-nom { display: block; margin-top: 2px; font-size: 12.5px; color: var(--gris); }
 #panneau .sol-quand {
   margin: 14px 0 0; padding-top: 10px;
   border-top: 1px solid var(--filet);
@@ -772,13 +854,13 @@ body {
 }
 
 #panneau .plants-titre {
-  margin: 0 2px 7px; font-size: 10.5px; font-weight: 700; letter-spacing: .1em;
+  margin: 0 2px 7px; font-size: 12px; font-weight: 700; letter-spacing: .1em;
   text-transform: uppercase; color: var(--gris);
 }
 #panneau .carte { padding: 10px 12px; }
 #panneau .carte-nom { font-size: 15px; }
-#panneau .carte-espece { font-size: 12px; }
-#panneau .carte-latin, #panneau .carte-lieu { font-size: 11.5px; }
+#panneau .carte-espece { font-size: 13.5px; }
+#panneau .carte-latin, #panneau .carte-lieu { font-size: 13px; }
 
 /* ============================================================
    Le décor végétal
